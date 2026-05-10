@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Site</title>
+    <!-- Preload critical assets so they don't delay first paint -->
+    <link rel="preload" href="background.avif" as="image">
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" as="style">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #60a5fa;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            background-color: var(--bg-color);
+        }
+
+        #bg-animation,
+        #bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        #bg-animation {
+            object-fit: cover;
+        }
+
+        #bg-overlay {
+            z-index: -1;
+            background-color: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: transparent;
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 4rem;
+            animation: fadeInDown 0.35s ease-out forwards;
+            will-change: transform, opacity;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0px 0px 30px rgba(96, 165, 250, 0.3);
+        }
+
+        .header p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        /* Blur effects for when overlay is active */
+        .header, .card-container {
+            transition: filter 0.8s ease, opacity 0.8s ease;
+        }
+
+        body.overlay-active .header, 
+        body.overlay-active .card-container {
+            filter: blur(12px) brightness(0.6);
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .card-container {
+            display: flex;
+            gap: 3rem;
+            max-width: 1200px;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            overflow: hidden;
+            width: 100%;
+            max-width: 450px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+                        box-shadow 0.3s ease,
+                        border-color 0.3s ease;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(20px);
+            text-decoration: none;
+            display: block;
+            will-change: transform, opacity;
+        }
+
+        .card:nth-child(1) {
+            animation: fadeInUp 0.4s ease-out 0.05s forwards;
+        }
+
+        .card:nth-child(2) {
+            animation: fadeInUp 0.4s ease-out 0.15s forwards;
+        }
+
+        .card:nth-child(3) {
+            animation: fadeInUp 0.4s ease-out 0.25s forwards;
+        }
+
+        .card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.6), 0 0 40px var(--accent-glow);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 250px;
+            position: relative;
+            overflow: hidden;
+            background-color: rgba(255, 255, 255, 0.05);
+            /* Fallback */
+        }
+
+        .card-image img,
+        .card-image video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .card:hover .card-image img,
+        .card:hover .card-image video {
+            transform: scale(1.1);
+        }
+
+        .card-image::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(to bottom, transparent, rgba(15, 23, 42, 0.8));
+        }
+
+        .card-content {
+            padding: 2.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .badge {
+            position: absolute;
+            top: -15px;
+            right: 2.5rem;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 99px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .card h2 {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            transition: color 0.3s ease;
+        }
+
+        .card:hover h2 {
+            color: var(--accent-hover);
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .button-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            gap: 0.5rem;
+            font-weight: 600;
+            text-decoration: none;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            box-shadow: 0 6px 20px rgba(96, 165, 250, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .btn svg {
+            width: 1.25rem;
+            height: 1.25rem;
+            transition: transform 0.3s ease;
+        }
+
+        .btn:hover svg {
+            transform: translateX(6px);
+        }
+
+        /* --- Creative Card Enhancements --- */
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(225deg, rgba(255, 255, 255, 0.1) 0%, transparent 50%, rgba(255, 255, 255, 0.03) 100%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .card-image::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.4), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: 2;
+        }
+
+        .card:hover .card-image::before {
+            opacity: 1;
+        }
+
+        /* Border Glow Animation */
+        @keyframes borderRotate {
+            0% {
+                border-image-source: linear-gradient(0deg, var(--accent), transparent, #c084fc);
+            }
+
+            50% {
+                border-image-source: linear-gradient(180deg, var(--accent), transparent, #c084fc);
+            }
+
+            100% {
+                border-image-source: linear-gradient(360deg, var(--accent), transparent, #c084fc);
+            }
+        }
+
+        .card-status-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            box-shadow: 0 0 10px #22c55e;
+            animation: pulseDot 2s infinite;
+        }
+
+        @keyframes pulseDot {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.5);
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- Enhanced Mobile Responsiveness --- */
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+                justify-content: flex-start;
+                padding-top: 3rem;
+            }
+
+            .header {
+                margin-bottom: 2.5rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+                line-height: 1.2;
+            }
+
+            .header p {
+                font-size: 1rem;
+                padding: 0 1rem;
+            }
+
+            .card-container {
+                gap: 1.5rem;
+                padding-bottom: 2rem;
+            }
+
+            .card {
+                max-width: 100%;
+                border-radius: 20px;
+            }
+
+            .card-image {
+                height: 180px;
+            }
+
+            .card-content {
+                padding: 1.5rem;
+            }
+
+            .card h2 {
+                font-size: 1.5rem;
+            }
+
+            .card p {
+                font-size: 0.9rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .badge {
+                right: 1.5rem;
+                padding: 0.4rem 0.8rem;
+                font-size: 0.7rem;
+            }
+
+            #transition-overlay .overlay-text {
+                font-size: 1.1rem;
+                text-align: center;
+                padding: 0 2rem;
+            }
+        }
+
+        /* Portrait Phones */
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.75rem;
+            }
+
+            .card-image {
+                height: 160px;
+            }
+
+            .btn {
+                padding: 0.8rem 1.2rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* ============================================================
+           PREMIUM TRANSITION OVERLAY
+        ============================================================ */
+        #transition-overlay {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 4000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        #transition-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Carbon Fiber Texture Overlay */
+        .carbon-bg {
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 2px 2px, rgba(255,255,255,0.05) 1px, transparent 0);
+            background-size: 4px 4px;
+            opacity: 0.3;
+        }
+
+        /* Speed Streaks */
+        .speed-streaks {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .streak {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            height: 1px;
+            width: 300px;
+            left: -300px;
+            animation: streakMove 0.8s linear infinite;
+        }
+
+        @keyframes streakMove {
+            to { left: 120%; }
+        }
+
+        /* F1 Starting Lights */
+        .f1-lights-container {
+            background: #111;
+            padding: 2.5rem 4rem;
+            border-radius: 12px;
+            border: 4px solid #333;
+            display: flex;
+            gap: 2rem;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+            position: relative;
+            z-index: 10;
+        }
+
+        .light-unit {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .light-bulb {
+            width: 50px;
+            height: 50px;
+            background: #222;
+            border-radius: 50%;
+            border: 2px solid #000;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+            transition: background 0.1s, box-shadow 0.1s;
+        }
+
+        .light-bulb.active {
+            background: #ff0000;
+            box-shadow: 0 0 30px #ff0000, 0 0 60px #ff0000;
+        }
+
+        /* Go Effect */
+        .lights-out-flash {
+            position: absolute;
+            inset: 0;
+            background: #fff;
+            opacity: 0;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        @keyframes flashIn {
+            0% { opacity: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* F1 Typography & Telemetry */
+        .f1-status {
+            margin-top: 3rem;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .f1-badge {
+            background: #e10600; /* F1 Red */
+            color: #fff;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            font-style: italic;
+            margin-bottom: 1.5rem;
+            display: inline-block;
+            transform: skewX(-15deg);
+        }
+
+        .f1-main-text {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            font-style: italic;
+            margin-bottom: 1rem;
+        }
+
+        .telemetry-row {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            font-family: 'monospace';
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .telemetry-item span {
+            color: #ff0;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ---- Logout Button ---- */
+        .logout-btn {
+            position: fixed;
+            top: 1.25rem;
+            right: 1.25rem;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.55rem 1.1rem;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            color: #94a3b8;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: background 0.25s ease, border-color 0.25s ease,
+                        color 0.25s ease, box-shadow 0.25s ease;
+            letter-spacing: 0.3px;
+            animation: fadeInDown 0.35s ease-out 0.1s both;
+        }
+
+        .logout-btn i {
+            font-size: 0.95rem;
+            transition: transform 0.25s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.12);
+            border-color: rgba(239, 68, 68, 0.35);
+            color: #fca5a5;
+            box-shadow: 0 0 16px rgba(239, 68, 68, 0.15);
+        }
+
+        .logout-btn:hover i {
+            transform: translateX(3px);
+        }
+
+        .logout-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* ============================================================
+           PREMIUM INITIAL LOADER
+        ============================================================ */
+        #initial-loader {
+            position: fixed;
+            inset: 0;
+            background: #0f172a;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s;
+        }
+
+        #initial-loader.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-visual {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin-bottom: 2rem;
+        }
+
+        .loader-circle {
+            position: absolute;
+            inset: 0;
+            border: 3px solid transparent;
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite;
+        }
+
+        .loader-circle:nth-child(2) {
+            inset: 10px;
+            border-top-color: #8b5cf6;
+            animation: spin 2s linear infinite reverse;
+        }
+
+        .loader-circle:nth-child(3) {
+            inset: 20px;
+            border-top-color: #c084fc;
+            animation: spin 1s linear infinite;
+        }
+
+        .loader-icon {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            text-shadow: 0 0 20px var(--accent-glow);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .loader-text-container {
+            text-align: center;
+        }
+
+        .loader-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: white;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .loader-sub {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Initial Page Loader -->
+    <div id="initial-loader">
+        <div class="loader-visual">
+            <div class="loader-circle"></div>
+            <div class="loader-circle"></div>
+            <div class="loader-circle"></div>
+            <div class="loader-icon">
+                <i class="fas fa-shield-halved"></i>
+            </div>
+        </div>
+        <div class="loader-text-container">
+            <div class="loader-title">Security Check</div>
+            <div class="loader-sub">Initializing secure session...</div>
+        </div>
+    </div>
+
+    <!-- Logout Button -->
+    <button class="logout-btn" onclick="logoutUser()" title="Sign Out">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Logout</span>
+    </button>
+
+    <img src="background.avif" id="bg-animation" alt="animated background">
+    <div id="bg-overlay"></div>
+
+    <div id="transition-overlay">
+        <div class="carbon-bg"></div>
+        <div class="speed-streaks" id="streaks-container"></div>
+        <div class="lights-out-flash" id="f1-flash"></div>
+
+        <div class="f1-lights-container">
+            <div class="light-unit">
+                <div class="light-bulb" id="light-1"></div>
+                <div class="light-bulb"></div>
+            </div>
+            <div class="light-unit">
+                <div class="light-bulb" id="light-2"></div>
+                <div class="light-bulb"></div>
+            </div>
+            <div class="light-unit">
+                <div class="light-bulb" id="light-3"></div>
+                <div class="light-bulb"></div>
+            </div>
+            <div class="light-unit">
+                <div class="light-bulb" id="light-4"></div>
+                <div class="light-bulb"></div>
+            </div>
+            <div class="light-unit">
+                <div class="light-bulb" id="light-5"></div>
+                <div class="light-bulb"></div>
+            </div>
+        </div>
+
+        <div class="f1-status">
+            <div class="f1-badge" id="overlay-badge">PREPARING START</div>
+            <div class="f1-main-text" id="overlay-message">RACE START IN PROGRESS</div>
+            <div class="telemetry-row">
+                <div class="telemetry-item">RPM: <span id="tel-rpm">12,450</span></div>
+                <div class="telemetry-item">GEAR: <span id="tel-gear">N</span></div>
+                <div class="telemetry-item">TEMP: <span id="tel-temp">98°C</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1>Select Your Site</h1>
+        <p>Choose a location to continue to your dashboard</p>
+    </div>
+
+    <div class="card-container">
+        <!-- Waterview Card -->
+        <a href="proj.html" class="card" onclick="selectSite(event, 'waterview', 'proj.html')">
+            <div class="badge">Primary Site</div>
+            <div class="card-image">
+                <img src="waterview.jpg" alt="Waterview Site">
+            </div>
+            <div class="card-content">
+                <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+                    <span class="card-status-dot"></span>
+                    <span
+                        style="font-size: 0.75rem; color: #22c55e; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Live
+                        Now</span>
+                </div>
+                <h2>Multi site dashboard</h2>
+                <p>Access operations, view analytics, and manage security protocols for Waterview and other primary
+                    locations.
+                </p>
+
+                <div class="button-group">
+                    <button class="btn btn-primary">
+                        Enter Site
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </a>
+
+        <!-- MBR Card -->
+        <a href="intergrated.html" class="card" onclick="selectSite(event, 'mbr', 'intergrated.html')">
+            <div class="badge">Facility Entry</div>
+            <div class="card-image">
+                <img src="mbr.jpg" alt="MBR Site">
+            </div>
+            <div class="card-content">
+                <div style="display: flex; align-items: center; margin-bottom: 0.5rem;">
+                    <span class="card-status-dot"></span>
+                    <span
+                        style="font-size: 0.75rem; color: #22c55e; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Live
+                        Now</span>
+                </div>
+                <h2>Marina Bay Residence</h2>
+                <p>Review access logs, monitor entry points, and generate comprehensive reports for the MBR Facility.
+                </p>
+
+                <div class="button-group">
+                    <button class="btn btn-primary">
+                        Enter Site
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </a>
+
+    </div>
+
+    <script>
+        function checkLoginStatus() {
+            const userName = sessionStorage.getItem('user_name');
+            const userPass = sessionStorage.getItem('user_pass');
+            const reportType = sessionStorage.getItem('report_type');
+            if (!userName || !userPass || reportType !== 'daily') {
+                window.location.replace("index.html");
+            }
+        }
+
+        // Check login immediately
+        checkLoginStatus();
+
+        // ── Initial Loader ──────────────────────────────────────────────────
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('initial-loader');
+            if (loader) {
+                // Minimum visible time of 2s for premium feel
+                setTimeout(() => {
+                    loader.classList.add('fade-out');
+                }, 2000);
+            }
+        });
+
+        window.addEventListener('pageshow', (event) => {
+            const isBackNavigation = event.persisted || (performance.getEntriesByType("navigation")[0]?.type === "back_forward");
+            if (isBackNavigation) {
+                 const loader = document.getElementById('initial-loader');
+                 if (loader) {
+                     loader.classList.remove('fade-out');
+                     setTimeout(() => {
+                         loader.classList.add('fade-out');
+                     }, 2000);
+                 }
+            }
+        });
+
+        // ── Overlay guard ──────────────────────────────────────────────────────
+        // On Firebase, BFcache restores the page with the transition overlay
+        // still visible. We trap it with three events to guarantee the reset:
+        //  1. pageshow          — fires on BFcache restores (persisted=true)
+        //  2. DOMContentLoaded  — fires on full reloads
+        //  3. visibilitychange  — catches any delayed paint restore on mobile
+        function resetOverlay() {
+            const overlay = document.getElementById('transition-overlay');
+            if (!overlay) return;
+            overlay.classList.remove('active');
+            document.body.classList.remove('overlay-active');
+            overlay.style.opacity = '0';
+            overlay.style.pointerEvents = 'none';
+            // Belt-and-braces: force it again after any async restore delay
+            setTimeout(function () {
+                overlay.classList.remove('active');
+                document.body.classList.remove('overlay-active');
+                overlay.style.opacity = '0';
+                overlay.style.pointerEvents = 'none';
+            }, 100);
+        }
+
+        // Fires on BFcache restore (persisted = true) AND fresh load
+        window.addEventListener('pageshow', resetOverlay);
+
+        // Safety net for full page reloads (DOMContentLoaded already ran by
+        // the time this script runs, so call directly)
+        resetOverlay();
+
+        // Catches tab-switch restore on some mobile browsers
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') resetOverlay();
+        });
+
+        function logoutUser() {
+            sessionStorage.clear();
+            localStorage.removeItem('auth_token');
+            window.location.replace("index.html");
+        }
+
+        // =====================================================================
+        // BACK NAVIGATION LOCK
+        // select site is a terminal page — the ONLY exit is the Logout button.
+        // Strategy: replaceState anchors us here, one pushState acts as a
+        // forward blocker. On every popstate (back press) we replaceState
+        // straight back — no extra entries grow in history, no blank pages.
+        // =====================================================================
+        (function lockBackNavigation() {
+            const HERE = location.href;
+
+            // Step 1 — anchor the current history entry in-place (no new entry)
+            history.replaceState({ lock: 'selectSite' }, '', HERE);
+
+            // Step 2 — push one forward blocker so the browser has somewhere
+            //          to "land" when the user presses back (it lands on the
+            //          replaceState'd entry, which is still this same page)
+            history.pushState({ lock: 'selectSite' }, '', HERE);
+
+            // Step 3 — whenever a popstate fires, immediately teleport back
+            //          to the anchor. This is instant — no page navigates.
+            window.addEventListener('popstate', function () {
+                history.replaceState({ lock: 'selectSite' }, '', HERE);
+                // Push the blocker again so the next back press is caught too
+                history.pushState({ lock: 'selectSite' }, '', HERE);
+            });
+        })();
+
+        function selectSite(event, siteName, url) {
+            event.preventDefault(); // Prevent immediate navigation
+            console.log(`Selected site: ${siteName}`);
+
+            const overlay = document.getElementById('transition-overlay');
+            const message = document.getElementById('overlay-message');
+            const badge = document.getElementById('overlay-badge');
+            const flash = document.getElementById('f1-flash');
+
+            // Set dynamic message & badge based on selection
+            if (siteName === 'waterview') {
+                message.textContent = 'HEATING TIRES: WATERVIEW DASHBOARD';
+                badge.textContent = 'QUALIFYING START';
+            } else if (siteName === 'mbr') {
+                message.textContent = 'GRID POSITION: MARINA BAY';
+                badge.textContent = 'FORMATION LAP';
+            }
+
+            // Trigger overlay
+            overlay.classList.add('active');
+            document.body.classList.add('overlay-active');
+
+            // F1 START SEQUENCE
+            let light = 1;
+            const lightInterval = setInterval(() => {
+                const bulb = document.getElementById(`light-${light}`);
+                if (bulb) bulb.classList.add('active');
+                light++;
+                if (light > 5) clearInterval(lightInterval);
+            }, 400);
+
+            // Telemetry randomizer
+            const telRpm = document.getElementById('tel-rpm');
+            const telGear = document.getElementById('tel-gear');
+            let rpm = 11000;
+            const telInterval = setInterval(() => {
+                rpm += Math.floor(Math.random() * 500);
+                if (telRpm) telRpm.textContent = rpm.toLocaleString();
+                if (rpm > 12500 && telGear) telGear.textContent = "1";
+            }, 100);
+
+            // Navigate much faster now (approx 1.2s total)
+            setTimeout(() => {
+                clearInterval(telInterval);
+                // Lights out effect
+                if (flash) {
+                    flash.style.animation = 'flashIn 0.4s ease-out both';
+                }
+                message.textContent = "LIGHTS OUT AND AWAY WE GO!";
+                
+                setTimeout(() => {
+                    window.location.href = url;
+                }, 400); 
+            }, 800);
+        }
+    </script>
+</body>
+
+</html>

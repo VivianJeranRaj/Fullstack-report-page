@@ -1,0 +1,3514 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking Report</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #fff;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            padding: 10px 20px;
+        }
+
+        .top-border {
+            height: 10px;
+            background-color: #3b3a7e;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .header-logo {
+            margin-bottom: 40px;
+            padding-left: 20px;
+        }
+
+        .header-logo img {
+            height: 80px;
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 15px;
+            padding: 0 20px;
+        }
+
+        .site-title {
+            color: #2b4cc0;
+            font-size: 32px;
+            margin: 0;
+            font-weight: normal;
+        }
+
+        .report-info {
+            text-align: right;
+        }
+
+        .report-info-title {
+            font-size: 24px;
+            margin: 0;
+            font-weight: normal;
+            color: #111;
+        }
+
+        .report-date {
+            color: #888;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .divider-line {
+            border: none;
+            border-top: 1px solid #ddd;
+            margin: 0 20px 30px 20px;
+            height: 1px;
+            background: transparent;
+        }
+
+        .sub-main-title {
+            text-align: center;
+            color: #2b4cc0;
+            font-size: 26px;
+            margin-bottom: 30px;
+            font-weight: normal;
+        }
+
+        .section {
+            background: #fff;
+            margin-bottom: 20px;
+            padding: 0 20px;
+        }
+
+        .vehicles-metrics {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 15px;
+            margin-bottom: 30px;
+        }
+
+        .metric-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .metric-divider {
+            width: 1px;
+            height: 70px;
+            background-color: #fca311;
+        }
+
+        .metric-item h2 {
+            margin: 0;
+            font-size: 38px;
+            color: #000 !important;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .metric-item p {
+            margin: 6px 0 0 0;
+            color: #666;
+            font-size: 18px;
+            font-weight: 500;
+            letter-spacing: -0.2px;
+        }
+
+        /* Ensure all text in printable report is visible */
+        #pdf-content h1,
+        #pdf-content h2,
+        #pdf-content h3,
+        #pdf-content p,
+        #pdf-content div {
+            color: inherit;
+        }
+
+        #pdf-content .site-title,
+        #pdf-content .sub-main-title {
+            color: #1e40af !important;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #1a1a1a !important;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+            color: #1a1a1a !important;
+        }
+
+        th {
+            background: #f1f1f1;
+            font-weight: 700;
+        }
+
+        .graph-title {
+            color: #e11d48;
+            border-left: 4px solid #e11d48;
+            padding-left: 12px;
+            font-size: 18px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .graph-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            gap: 15px;
+        }
+
+        .chart-box {
+            flex: 1;
+            min-width: 0;
+            position: relative;
+            height: 250px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chart-box canvas {
+            max-width: 100%;
+        }
+
+        /* --- Page 2 Styles (Alert Report) --- */
+        .page-break {
+            page-break-before: always;
+        }
+
+        h1.alert-main-title {
+            color: #2f55b5;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .alert-section-title {
+            text-align: left;
+            margin: 0 0 20px 0;
+            font-weight: bold;
+            color: red;
+            border-left: 3px solid red;
+            padding-left: 10px;
+            font-size: 24px;
+        }
+
+        .summary-container {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-bottom: 40px;
+        }
+
+        .summary-box {
+            text-align: center;
+            flex: 1;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        .summary-box h2 {
+            font-size: 42px;
+            margin: 0;
+        }
+
+        .summary-box p {
+            margin: 5px 0 0 0;
+            font-size: 18px;
+            color: #666;
+        }
+
+        #alertTable {
+            width: 100%;
+            margin: auto;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        #alertTable th {
+            background: #8f8f8f;
+            color: white;
+            padding: 10px;
+        }
+
+        #alertTable td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            position: relative;
+            text-align: center;
+        }
+
+        #alertTable tbody tr:nth-child(even) {
+            background: #f4f4f4;
+        }
+
+        #alertTable tbody tr:hover {
+            background: #f1f7ff;
+        }
+
+        .open {
+            color: red;
+            font-weight: bold;
+        }
+
+        .closed {
+            color: green;
+            font-weight: bold;
+        }
+
+        button.editBtn {
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        input.count-input {
+            width: 60px;
+            text-align: center;
+        }
+
+        .delete-btn {
+            position: absolute;
+            right: 10px;
+            cursor: pointer;
+            color: red;
+            font-size: 16px;
+            display: none;
+        }
+
+        #alertTable tr:hover .delete-btn {
+            display: inline;
+        }
+
+        /* --- Premium Full-Width Action Bar --- */
+        .action-bar {
+            position: sticky;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            display: none !important;
+            width: 100%;
+            margin-bottom: 0;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+            font-family: 'Inter', sans-serif;
+            transition: all 0.4s ease;
+        }
+
+        /* Creative Shimmer Effect on Bar */
+        .action-bar::after {
+            content: "";
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.5), #3b82f6, rgba(139, 92, 246, 0.5), transparent);
+            background-size: 200% 100%;
+            animation: barGlow 3s linear infinite;
+        }
+
+        @keyframes barGlow {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        .action-bar.visible {
+            display: flex !important;
+            animation: slideDown 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .action-bar-inner {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 12px 30px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .nav-left,
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-shrink: 0;
+        }
+
+        .action-bar-inner::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .action-bar-inner::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        @keyframes slideDown {
+            0% {
+                opacity: 0;
+                transform: translateY(-100%);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .nav-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 8px;
+        }
+
+        .nav-separator {
+            width: 1px;
+            height: 28px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0));
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 14px;
+            pointer-events: none;
+            transition: color 0.3s ease;
+            z-index: 2;
+        }
+
+        .site-select,
+        .date-input {
+            padding: 10px 16px 10px 42px;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            outline: none;
+            height: 44px;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            background: rgba(15, 23, 42, 0.4) !important;
+            color: #ffffff !important;
+            letter-spacing: 0.2px;
+            backdrop-filter: blur(4px);
+        }
+
+        .site-select {
+            min-width: 220px;
+            appearance: none;
+            -webkit-appearance: none;
+            position: relative;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0.4)) !important;
+            font-weight: 600 !important;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .site-select-arrow {
+            position: absolute;
+            right: 14px;
+            color: #38bdf8;
+            pointer-events: none;
+            font-size: 14px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .input-group:focus-within .site-select-arrow {
+            transform: rotate(180deg) translateY(0);
+            color: #60a5fa;
+            filter: drop-shadow(0 0 5px rgba(59, 130, 246, 0.5));
+        }
+
+        .date-input {
+            width: 165px;
+            min-width: 165px;
+        }
+
+        .site-select:hover,
+        .date-input:hover {
+            border-color: rgba(56, 189, 248, 0.5);
+            background: rgba(15, 23, 42, 0.6);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.08);
+        }
+
+        .site-select:focus,
+        .date-input:focus {
+            border-color: #38bdf8;
+            background: rgba(15, 23, 42, 0.8);
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15),
+                0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .input-group:focus-within .input-icon,
+        .input-group:hover .input-icon {
+            color: #38bdf8;
+        }
+
+        .site-select option {
+            background: #1e293b;
+            color: #f8fafc;
+        }
+
+        /* Mobile Controls Toggle (New) */
+        .mobile-controls-toggle {
+            display: none;
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(15, 23, 42, 0.8);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            align-items: center;
+            justify-content: space-between;
+            color: #38bdf8;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .mobile-controls-toggle i {
+            transition: transform 0.3s ease;
+        }
+
+        .action-bar.controls-active .mobile-controls-toggle i {
+            transform: rotate(180deg);
+        }
+
+        @media (max-width: 768px) {
+            .mobile-controls-toggle {
+                display: flex;
+            }
+
+            .action-bar-inner {
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                flex-direction: column;
+                background: rgba(15, 23, 42, 0.95);
+                width: 100%;
+                padding: 0 16px !important;
+                gap: 12px;
+            }
+
+            .action-bar.controls-active .action-bar-inner {
+                max-height: 100vh;
+                padding: 20px 16px !important;
+                overflow-y: auto;
+            }
+
+            .nav-left,
+            .nav-right {
+                flex-direction: column !important;
+                width: 100%;
+                gap: 12px !important;
+            }
+
+            .nav-group {
+                width: 100%;
+                justify-content: flex-start !important;
+            }
+
+            .nav-separator {
+                width: 100% !important;
+                height: 1px !important;
+                background: rgba(255, 255, 255, 0.1);
+                margin: 8px 0 !important;
+            }
+
+            .input-group,
+            .site-select,
+            .date-input,
+            .btn {
+                width: 100% !important;
+                margin: 0 !important;
+            }
+
+            /* Fix logout button on mobile */
+            .btn-logout {
+                border-radius: 12px !important;
+                height: 44px !important;
+                width: 100% !important;
+                justify-content: center !important;
+                gap: 10px;
+            }
+
+            .btn-logout::after {
+                content: 'Logout';
+                font-size: 14px;
+                font-weight: 600;
+            }
+
+            .date-dash {
+                display: none;
+            }
+        }
+
+        /* Abstract Glow for Input Groups */
+        .input-group::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 13px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            filter: blur(4px);
+        }
+
+        .input-group:focus-within::after {
+            opacity: 0.4;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 22px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 44px;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.3px;
+            box-sizing: border-box;
+            white-space: nowrap;
+        }
+
+        .btn i {
+            font-size: 15px;
+        }
+
+        .btn-load {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-load:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.5);
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #06b6d4, #0891b2);
+            color: white;
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-edit:hover {
+            background: linear-gradient(135deg, #22d3ee, #06b6d4);
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(6, 182, 212, 0.4);
+        }
+
+        .btn-save {
+            background: rgba(74, 222, 128, 0.1);
+            color: #4ade80;
+            border: 1px solid rgba(74, 222, 128, 0.2);
+            display: none;
+        }
+
+        .btn-save:hover {
+            background: rgba(74, 222, 128, 0.2);
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 6px 20px rgba(74, 222, 128, 0.15);
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-download:hover {
+            background: linear-gradient(135deg, #f87171, #ef4444);
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-logout {
+            background: rgba(239, 68, 68, 0.1);
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-logout i {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(239, 68, 68, 0.2);
+        }
+
+        /* --- Smooth Entry & Reveal Animations --- */
+        @keyframes revealUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .reveal-item {
+            animation: revealUp 0.7s cubic-bezier(0.165, 0.84, 0.44, 1) forwards !important;
+        }
+
+        /* Metric Edit Inputs */
+        .metric-edit-input {
+            background: rgba(0, 0, 0, 0.05) !important;
+            border: 1px solid rgba(0, 0, 0, 0.2) !important;
+            color: #1a1a1a !important;
+            font-size: 26px !important;
+            font-weight: 700 !important;
+            width: 120px !important;
+            text-align: center !important;
+            border-radius: 8px !important;
+            padding: 4px !important;
+            margin-bottom: 4px !important;
+            outline: none;
+        }
+
+        .metric-edit-input:focus {
+            border-color: #3b82f6 !important;
+            background: rgba(59, 130, 246, 0.1) !important;
+        }
+
+        /* Staggered entry classes */
+        .delay-1 {
+            animation-delay: 0.1s !important;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s !important;
+        }
+
+        .delay-3 {
+            animation-delay: 0.3s !important;
+        }
+
+        .delay-4 {
+            animation-delay: 0.4s !important;
+        }
+
+        .delay-5 {
+            animation-delay: 0.5s !important;
+        }
+
+        #pdf-content,
+        #globalEditBtn,
+        #downloadPdfBtn {
+            display: none !important;
+        }
+
+        .action-bar .btn.show-initially {
+            display: inline-flex;
+        }
+
+        .btn:active {
+            transform: scale(0.97) translateY(0);
+        }
+
+        .date-dash {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Hide elements during PDF export */
+        body.pdf-export-mode .action-bar {
+            display: none !important;
+        }
+
+        body.pdf-export-mode .selection-card-wrapper {
+            display: none !important;
+        }
+
+        body.pdf-export-mode .loading-overlay {
+            display: none !important;
+        }
+
+        body.pdf-export-mode #pdf-content {
+            display: block !important;
+        }
+
+        /* ===================================
+           TABLET VIEW (max-width: 1024px)
+           =================================== */
+        @media (max-width: 1024px) {
+            .action-bar-inner {
+                padding: 10px 20px;
+                gap: 10px;
+            }
+
+            .site-select {
+                min-width: 170px;
+            }
+
+            .date-input {
+                min-width: 135px;
+            }
+
+            .btn {
+                padding: 0 16px;
+                font-size: 13px;
+            }
+
+            .container {
+                padding: 10px 15px;
+            }
+
+            .site-title {
+                font-size: 26px;
+            }
+
+            .report-info-title {
+                font-size: 20px;
+            }
+
+            .sub-main-title {
+                font-size: 22px;
+            }
+
+            .metric-item h2 {
+                font-size: 30px;
+            }
+
+            .metric-item p {
+                font-size: 16px;
+            }
+
+            .graph-container {
+                gap: 10px;
+            }
+
+            .chart-box {
+                height: 220px;
+            }
+
+            .summary-container {
+                gap: 30px;
+            }
+
+            .summary-box h2 {
+                font-size: 34px;
+            }
+
+            .summary-box p {
+                font-size: 15px;
+            }
+        }
+
+        /* ===================================
+           MOBILE LANDSCAPE (max-width: 768px)
+           =================================== */
+        @media (max-width: 768px) {
+
+            /* --- Action Bar --- */
+            .action-bar-inner {
+                flex-direction: column;
+                gap: 12px;
+                padding: 14px 15px;
+                position: relative;
+            }
+
+            .nav-left,
+            .nav-right {
+                width: 100%;
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .nav-group {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+                width: 100%;
+            }
+
+            .nav-separator {
+                display: none;
+            }
+
+            .site-select,
+            .date-input,
+            .btn {
+                height: 40px;
+                font-size: 13px;
+                border-radius: 10px;
+            }
+
+            .site-select {
+                width: 100% !important;
+                max-width: 340px;
+                min-width: unset;
+            }
+
+            .input-group {
+                flex: 1;
+                max-width: 155px;
+            }
+
+            .date-input {
+                width: 100%;
+                min-width: unset;
+            }
+
+            .btn-load {
+                width: 100% !important;
+                max-width: 340px;
+                margin-top: 2px;
+            }
+
+            .btn-edit,
+            .btn-download,
+            .btn-save {
+                flex: 1;
+                min-width: 90px;
+                max-width: 150px;
+            }
+
+            .btn-logout {
+                position: absolute;
+                top: 14px;
+                right: 15px;
+                padding: 0 12px;
+                height: 36px;
+                font-size: 12px;
+            }
+
+            .nav-left {
+                margin-top: 5px;
+            }
+
+            /* --- Selection Card --- */
+            .selection-card {
+                margin: 20px;
+                padding: 30px 22px;
+                max-width: 100%;
+            }
+
+            .card-date-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            /* --- Report Content --- */
+            .container {
+                padding: 10px;
+            }
+
+            .header-logo {
+                margin-bottom: 20px;
+                padding-left: 10px;
+            }
+
+            .header-logo img {
+                height: 60px;
+            }
+
+            .report-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .report-info {
+                text-align: center;
+            }
+
+            .site-title {
+                font-size: 24px;
+            }
+
+            .report-info-title {
+                font-size: 18px;
+            }
+
+            .divider-line {
+                margin: 0 10px 20px 10px;
+            }
+
+            .sub-main-title {
+                font-size: 20px;
+                margin-bottom: 20px;
+            }
+
+            /* --- Metrics --- */
+            .vehicles-metrics {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .metric-divider {
+                width: 80%;
+                height: 1px;
+            }
+
+            .metric-item h2 {
+                font-size: 28px;
+            }
+
+            .metric-item p {
+                font-size: 16px;
+            }
+
+            /* --- Charts --- */
+            .graph-container {
+                flex-direction: column;
+            }
+
+            .chart-box {
+                height: 260px;
+                width: 100%;
+            }
+
+            /* --- Alert Section --- */
+            .summary-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .summary-box h2 {
+                font-size: 32px;
+            }
+
+            .summary-box p {
+                font-size: 14px;
+            }
+
+            #alertTable {
+                font-size: 13px;
+            }
+
+            #alertTable th,
+            #alertTable td {
+                padding: 8px 6px;
+            }
+
+            .alert-section-title {
+                font-size: 18px;
+            }
+
+            h1.alert-main-title {
+                font-size: 22px;
+                margin-bottom: 25px;
+            }
+        }
+
+        /* ===================================
+           MOBILE PORTRAIT (max-width: 480px)
+           =================================== */
+        @media (max-width: 480px) {
+
+            /* --- Action Bar --- */
+            .action-bar-inner {
+                padding: 12px 10px;
+            }
+
+            .site-select {
+                max-width: 100%;
+            }
+
+            .btn-load {
+                max-width: 100%;
+            }
+
+            .input-group {
+                max-width: 48%;
+            }
+
+            .btn-edit,
+            .btn-download,
+            .btn-save {
+                min-width: 80px;
+                max-width: 48%;
+                padding: 0 10px;
+                font-size: 12px;
+            }
+
+            .btn-logout {
+                top: 10px;
+                right: 10px;
+                padding: 0 10px;
+                height: 34px;
+                font-size: 11px;
+                gap: 5px;
+            }
+
+            /* --- Selection Card --- */
+            .selection-card {
+                margin: 12px;
+                padding: 24px 16px;
+                border-radius: 18px;
+            }
+
+            .selection-card h2 {
+                font-size: 19px;
+            }
+
+            .selection-card .card-subtitle {
+                font-size: 12px;
+                margin-bottom: 22px;
+            }
+
+            .card-field label {
+                font-size: 10px;
+            }
+
+            .card-field select,
+            .card-field input[type="date"] {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+
+            .card-submit-btn {
+                padding: 12px;
+                font-size: 14px;
+            }
+
+            /* --- Report Content --- */
+            .container {
+                padding: 8px;
+            }
+
+            .header-logo {
+                margin-bottom: 15px;
+                padding-left: 8px;
+            }
+
+            .header-logo img {
+                height: 50px;
+            }
+
+            .top-border {
+                height: 6px;
+                margin-bottom: 12px;
+            }
+
+            .site-title {
+                font-size: 20px;
+            }
+
+            .report-info-title {
+                font-size: 16px;
+            }
+
+            .report-date {
+                font-size: 11px;
+            }
+
+            .sub-main-title {
+                font-size: 18px;
+                margin-bottom: 15px;
+            }
+
+            .metric-item h2 {
+                font-size: 24px;
+            }
+
+            .metric-item p {
+                font-size: 14px;
+            }
+
+            .graph-title {
+                font-size: 16px;
+                padding-left: 8px;
+            }
+
+            .chart-box {
+                height: 220px;
+            }
+
+            .summary-container {
+                gap: 10px;
+            }
+
+            .summary-box {
+                padding: 15px;
+            }
+
+            .summary-box h2 {
+                font-size: 26px;
+            }
+
+            .summary-box p {
+                font-size: 13px;
+            }
+
+            .alert-section-title {
+                font-size: 16px;
+            }
+
+            h1.alert-main-title {
+                font-size: 20px;
+                margin-bottom: 20px;
+            }
+
+            #alertTable {
+                font-size: 11px;
+            }
+
+            #alertTable th,
+            #alertTable td {
+                padding: 6px 4px;
+            }
+
+            .section {
+                padding: 0 8px;
+            }
+        }
+
+        /* --- Loading Overlay --- */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 28px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .loader-rings {
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+
+        .loader-rings .ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 3px solid transparent;
+        }
+
+        .loader-rings .ring:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            border-top-color: #3b82f6;
+            border-right-color: #3b82f6;
+            animation: spinRing 1.2s linear infinite;
+        }
+
+        .loader-rings .ring:nth-child(2) {
+            width: 60px;
+            height: 60px;
+            top: 10px;
+            left: 10px;
+            border-bottom-color: #8b5cf6;
+            border-left-color: #8b5cf6;
+            animation: spinRing 1.6s linear infinite reverse;
+        }
+
+        .loader-rings .ring:nth-child(3) {
+            width: 40px;
+            height: 40px;
+            top: 20px;
+            left: 20px;
+            border-top-color: #06b6d4;
+            border-right-color: #06b6d4;
+            animation: spinRing 1s linear infinite;
+        }
+
+        .loader-center-dot {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #3b82f6;
+            border-radius: 50%;
+            top: 35px;
+            left: 35px;
+            animation: pulseDot 1.2s ease-in-out infinite;
+            box-shadow: 0 0 16px rgba(59, 130, 246, 0.6);
+        }
+
+        @keyframes spinRing {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulseDot {
+
+            0%,
+            100% {
+                transform: scale(0.8);
+                opacity: 0.6;
+            }
+
+            50% {
+                transform: scale(1.3);
+                opacity: 1;
+            }
+        }
+
+        .loading-info {
+            text-align: center;
+        }
+
+        .loading-text {
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .loading-dots {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .loading-dots span {
+            width: 6px;
+            height: 6px;
+            background: #3b82f6;
+            border-radius: 50%;
+            animation: dotBounce 1.4s ease-in-out infinite;
+        }
+
+        .loading-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .loading-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes dotBounce {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0.4);
+                opacity: 0.3;
+            }
+
+            40% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+        }
+
+        /* --- Initial Selection Card --- */
+        .selection-card-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: #0b1120;
+            position: relative;
+            overflow: hidden;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Animated background orbs */
+        .selection-card-wrapper::before,
+        .selection-card-wrapper::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            animation: floatOrb 8s ease-in-out infinite;
+        }
+
+        .selection-card-wrapper::before {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.25), transparent 70%);
+            top: -100px;
+            right: -100px;
+            animation-delay: 0s;
+        }
+
+        .selection-card-wrapper::after {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.2), transparent 70%);
+            bottom: -80px;
+            left: -80px;
+            animation-delay: -4s;
+        }
+
+        @keyframes floatOrb {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            33% {
+                transform: translate(30px, -20px) scale(1.05);
+            }
+
+            66% {
+                transform: translate(-20px, 15px) scale(0.95);
+            }
+        }
+
+        /* Third decorative orb */
+        .bg-orb-3 {
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.15), transparent 70%);
+            filter: blur(80px);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: floatOrb 10s ease-in-out infinite 2s;
+        }
+
+        /* Subtle grid overlay */
+        .bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 1;
+        }
+
+        .selection-card {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 28px;
+            box-shadow:
+                0 25px 80px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+            padding: 48px 42px;
+            width: 100%;
+            max-width: 520px;
+            z-index: 10;
+            animation: cardSlideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Top accent glow bar */
+        .selection-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #3b82f6, #6366f1, transparent);
+            border-radius: 0 0 4px 4px;
+        }
+
+        @keyframes cardSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .selection-card h2 {
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            font-size: 26px;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+            text-align: center;
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        /* Card Logout Button */
+        .card-logout-btn {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 20;
+        }
+
+        .card-logout-btn:hover {
+            background: rgba(239, 68, 68, 0.25);
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+        }
+
+        /* Title highlight underline */
+        .card-title-wrapper {
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .card-title-wrapper h2 {
+            display: inline;
+            position: relative;
+        }
+
+        .card-title-wrapper h2::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70%;
+            height: 3px;
+            background: linear-gradient(90deg, #3b82f6, #6366f1);
+            border-radius: 2px;
+        }
+
+        .selection-card .card-subtitle {
+            color: rgba(148, 163, 184, 0.8);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 36px;
+            line-height: 1.5;
+        }
+
+        .card-field {
+            margin-bottom: 22px;
+        }
+
+        .card-field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: rgba(148, 163, 184, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .card-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-input-icon {
+            position: absolute;
+            left: 16px;
+            color: rgba(148, 163, 184, 0.5);
+            font-size: 16px;
+            pointer-events: none;
+            z-index: 2;
+            transition: color 0.3s ease;
+        }
+
+        .card-select-arrow {
+            position: absolute;
+            right: 16px;
+            color: rgba(148, 163, 184, 0.4);
+            font-size: 14px;
+            pointer-events: none;
+            z-index: 2;
+            transition: color 0.3s ease;
+        }
+
+        .card-field select,
+        .card-field input,
+        .card-flatpickr-input {
+            width: 100%;
+            padding: 14px 44px 14px 48px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(15, 23, 42, 0.6) !important;
+            color: #f1f5f9 !important;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            box-sizing: border-box;
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .card-flatpickr-input {
+            padding: 14px 16px 14px 48px !important;
+            background: rgba(15, 23, 42, 0.5) !important;
+        }
+
+        .card-field select:hover,
+        .card-field input:hover {
+            border-color: rgba(59, 130, 246, 0.3);
+            background: rgba(15, 23, 42, 0.7) !important;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Focusing State Enhancements */
+        .card-field:focus-within .card-input-icon {
+            color: #3b82f6;
+            transform: scale(1.15);
+            filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.4));
+        }
+
+        .card-field:focus-within .card-select-arrow {
+            color: #3b82f6;
+            transform: translateY(2px) scale(1.1);
+        }
+
+        .card-field select:focus,
+        .card-field input:focus {
+            border-color: #3b82f6;
+            background: rgba(15, 23, 42, 0.8) !important;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15),
+                0 20px 25px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-field select option {
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 12px;
+        }
+
+        /* --- Custom Premium Dropdown Styles --- */
+        .custom-dropdown {
+            position: relative;
+            width: 100%;
+            user-select: none;
+            z-index: 100;
+        }
+
+        .dropdown-trigger {
+            width: 100%;
+            padding: 14px 44px 14px 48px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(15, 23, 42, 0.6);
+            color: #f1f5f9;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-sizing: border-box;
+        }
+
+        .dropdown-trigger:hover {
+            background: rgba(30, 41, 59, 0.7);
+            border-color: rgba(59, 130, 246, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .custom-dropdown.active .dropdown-trigger {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+        }
+
+        .dropdown-options {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px) scale(0.98);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .custom-dropdown.active .dropdown-options {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        .dropdown-option {
+            padding: 12px 20px;
+            color: #94a3b8;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .dropdown-option:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-option:hover {
+            background: rgba(59, 130, 246, 0.1);
+            color: #f1f5f9;
+            padding-left: 24px;
+        }
+
+        .dropdown-option.selected {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+            font-weight: 600;
+        }
+
+        /* Options Animation */
+        .dropdown-options div {
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: all 0.3s ease;
+        }
+
+        .custom-dropdown.active .dropdown-options div {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Cascade delay for options */
+        .custom-dropdown.active .dropdown-options div:nth-child(1) {
+            transition-delay: 0.05s;
+        }
+
+        .custom-dropdown.active .dropdown-options div:nth-child(2) {
+            transition-delay: 0.1s;
+        }
+
+        .custom-dropdown.active .dropdown-options div:nth-child(3) {
+            transition-delay: 0.15s;
+        }
+
+        .custom-dropdown.active .dropdown-options div:nth-child(4) {
+            transition-delay: 0.2s;
+        }
+
+        .custom-dropdown.active .dropdown-options div:nth-child(5) {
+            transition-delay: 0.25s;
+        }
+
+        .custom-dropdown.active .dropdown-options div:nth-child(6) {
+            transition-delay: 0.3s;
+        }
+
+        .custom-dropdown.active .dropdown-options div:nth-child(7) {
+            transition-delay: 0.35s;
+        }
+
+        .custom-dropdown.active .dropdown-options div:nth-child(n+8) {
+            transition-delay: 0.4s;
+        }
+
+        .card-date-row {
+            display: flex;
+            gap: 14px;
+            align-items: flex-end;
+        }
+
+        .card-date-row .card-field {
+            flex: 1;
+        }
+
+        .card-submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            letter-spacing: 0.3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-submit-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: width 0.6s ease, height 0.6s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .card-submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(59, 130, 246, 0.45);
+        }
+
+        .card-submit-btn:hover::after {
+            width: 400px;
+            height: 400px;
+        }
+
+        .card-submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .card-warning {
+            display: none;
+            color: #f87171;
+            font-size: 13px;
+            font-weight: 500;
+            text-align: center;
+            margin-top: 16px;
+            padding: 12px 16px;
+            background: rgba(248, 113, 113, 0.08);
+            border: 1px solid rgba(248, 113, 113, 0.15);
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* ================= MOBILE DESIGN V3 ================= */
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+                min-height: 100vh;
+                display: block;
+                background: #fff;
+            }
+
+            .selection-card {
+                padding: 32px 24px;
+                border-radius: 24px;
+                margin-bottom: 20px;
+            }
+
+            .card-title-wrapper h2 {
+                font-size: 22px;
+            }
+
+            .selection-card .card-subtitle {
+                font-size: 13px;
+                margin-bottom: 28px;
+            }
+
+            .card-date-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .card-field select,
+            .card-field input,
+            .card-flatpickr-input,
+            .dropdown-trigger {
+                padding: 12px 14px 12px 42px;
+                font-size: 14px;
+            }
+
+            .card-input-icon {
+                left: 14px;
+            }
+
+            /* Mobile Action Bar */
+            .action-bar {
+                padding: 8px 10px;
+                border-radius: 0;
+                top: 0;
+                width: 100%;
+                left: 0;
+                transform: none;
+                margin: 0;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                flex-direction: column;
+            }
+
+            .action-bar-inner {
+                gap: 10px;
+                overflow-x: auto;
+                overflow-y: hidden;
+                justify-content: flex-start;
+                padding-bottom: 6px;
+                flex-direction: row; /* Fix to override previous column styling */
+                align-items: center;
+                width: 100%;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .nav-left,
+            .nav-right {
+                width: auto;
+                flex-direction: row; /* Fix to override previous column styling */
+                align-items: center;
+                gap: 8px;
+            }
+
+            .nav-group {
+                gap: 8px;
+                flex-wrap: nowrap; /* Prevent wrapping in horizontal mode */
+            }
+
+            .site-select,
+            .date-input {
+                min-width: 140px;
+                height: 40px;
+                font-size: 13px;
+                padding-left: 36px;
+                white-space: nowrap;
+            }
+
+            .input-group {
+                max-width: none;
+            }
+
+            .input-icon {
+                left: 12px;
+                font-size: 12px;
+            }
+
+            .btn {
+                height: 40px;
+                padding: 0 16px;
+                font-size: 13px;
+                min-width: fit-content;
+            }
+
+            .btn-edit,
+            .btn-download,
+            .btn-save,
+            .btn-load {
+                max-width: none;
+                width: auto !important;
+            }
+
+            .btn-logout {
+                position: static;
+                margin-left: 6px;
+                height: 40px;
+            }
+
+            /* Analytics Report Mobile */
+            #pdf-content {
+                padding: 10px !important;
+                margin-top: 80px !important;
+            }
+
+            .report-card {
+                padding: 15px !important;
+                margin-bottom: 20px !important;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr !important;
+                gap: 20px !important;
+            }
+
+            .chart-box {
+                height: 280px !important;
+            }
+
+            .table-responsive {
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            table {
+                min-width: 500px;
+            }
+
+            /* Better Data Cards for Mobile */
+            .summary-container {
+                display: grid !important;
+                grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important;
+                gap: 15px !important;
+                flex-direction: row !important;
+            }
+
+            .summary-box {
+                padding: 16px 12px !important;
+            }
+
+            .summary-box h2 {
+                font-size: 28px !important;
+            }
+
+            /* Vehicles Metrics adjustments */
+            .vehicles-metrics {
+                flex-direction: row !important;
+                flex-wrap: wrap;
+                gap: 15px !important;
+            }
+
+            .metric-divider {
+                display: none !important; /* Hide vertical divider on mobile as it conflicts with wrapping */
+            }
+
+            .metric-item {
+                flex: 1;
+                min-width: 140px;
+                background: #f8fafc;
+                padding: 16px;
+                border-radius: 12px;
+                border: 1px solid rgba(0,0,0,0.05);
+            }
+
+            .metric-item h2 {
+                font-size: 26px !important;
+            }
+        }
+
+        /* Hide nav bar initially */
+        .action-bar {
+            display: none !important;
+            transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), opacity 0.3s ease !important;
+        }
+
+        .action-bar.hide-nav {
+            transform: translateY(-100%) !important;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .action-bar.visible {
+            display: flex !important;
+        }
+
+        /* --- Flatpickr Premium Dark Theme Overrides --- */
+        .flatpickr-calendar {
+            background: rgba(15, 23, 42, 0.95) !important;
+            backdrop-filter: blur(20px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5) !important;
+            border-radius: 16px !important;
+            font-family: 'Inter', sans-serif !important;
+            padding: 10px !important;
+            width: 320px !important;
+            z-index: 99999 !important;
+        }
+
+        .flatpickr-day.selected,
+        .flatpickr-day.startRange,
+        .flatpickr-day.endRange,
+        .flatpickr-day.selected.inRange,
+        .flatpickr-day.startRange.inRange,
+        .flatpickr-day.endRange.inRange,
+        .flatpickr-day.selected:focus,
+        .flatpickr-day.startRange:focus,
+        .flatpickr-day.endRange:focus,
+        .flatpickr-day.selected:hover,
+        .flatpickr-day.startRange:hover,
+        .flatpickr-day.endRange:hover,
+        .flatpickr-day.prevMonthDay.selected,
+        .flatpickr-day.nextMonthDay.selected,
+        .flatpickr-day.prevMonthDay.startRange,
+        .flatpickr-day.nextMonthDay.startRange,
+        .flatpickr-day.prevMonthDay.endRange,
+        .flatpickr-day.nextMonthDay.endRange {
+            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%) !important;
+            border-color: transparent !important;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3) !important;
+        }
+
+        .flatpickr-day.inRange {
+            background: rgba(59, 130, 246, 0.1) !important;
+            box-shadow: none !important;
+            color: #60a5fa !important;
+        }
+
+        .flatpickr-months .flatpickr-month {
+            color: #fff !important;
+            fill: #fff !important;
+        }
+
+        .flatpickr-current-month .flatpickr-monthDropdown-months {
+            font-weight: 600 !important;
+        }
+
+        .flatpickr-weekday {
+            color: rgba(255, 255, 255, 0.4) !important;
+            font-weight: 500 !important;
+        }
+
+        .flatpickr-day {
+            color: #e2e8f0 !important;
+            border-radius: 8px !important;
+            transition: all 0.2s ease !important;
+        }
+
+        .flatpickr-day:hover {
+            background: rgba(255, 255, 255, 0.08) !important;
+            transform: scale(1.05);
+        }
+
+        .flatpickr-day.today {
+            border-color: #3b82f6 !important;
+        }
+
+        .flatpickr-day.flatpickr-disabled,
+        .flatpickr-day.flatpickr-disabled:hover {
+            color: rgba(255, 255, 255, 0.1) !important;
+        }
+
+        .flatpickr-innerContainer {
+            margin-top: 10px;
+        }
+
+        .flatpickr-calendar.arrowTop:after,
+        .flatpickr-calendar.arrowTop:before {
+            border-bottom-color: rgba(15, 23, 42, 0.95) !important;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+</head>
+
+<body>
+    <script>
+        function performLogout() {
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('selectedSite');
+            sessionStorage.removeItem('user_name');
+            sessionStorage.removeItem('user_pass');
+            sessionStorage.removeItem('report_site');
+            sessionStorage.removeItem('report_from');
+            sessionStorage.removeItem('report_to');
+            window.location.href = 'index.html';
+        }
+
+        function checkLoginStatus() {
+            const userName = sessionStorage.getItem('user_name');
+            const userPass = sessionStorage.getItem('user_pass');
+            const reportType = sessionStorage.getItem('report_type');
+            if (!userName || !userPass || reportType !== 'weekly') {
+                window.location.replace("index.html");
+            }
+        }
+        checkLoginStatus();
+
+
+    </script>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader-rings">
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="loader-center-dot"></div>
+        </div>
+        <div class="loading-info">
+            <div class="loading-text">Loading Report</div>
+            <div class="loading-dots">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Initial Selection Card -->
+    <div class="selection-card-wrapper" id="selectionCardWrapper">
+        <div class="bg-orb-3"></div>
+        <div class="bg-grid"></div>
+        <div class="selection-card">
+            <!-- Logout Button exclusively for the selection card -->
+            <button class="card-logout-btn" title="Logout" onclick="performLogout()">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+            <div class="card-title-wrapper">
+                <h2>Generate Report</h2>
+            </div>
+            <p class="card-subtitle">Select a site and date range to generate your report</p>
+
+            <div class="card-field">
+                <label>Site</label>
+                <div class="card-input-wrapper">
+                    <i class="fa-solid fa-building card-input-icon"></i>
+                    <!-- Custom Premium Dropdown -->
+                    <div class="custom-dropdown" id="customSiteDropdown">
+                        <div class="dropdown-trigger" id="dropdownTrigger">
+                            <span id="triggerText">-- Select Site --</span>
+                        </div>
+                        <div class="dropdown-options" id="dropdownOptions">
+                            <div class="dropdown-option" data-value="waterview">Waterview</div>
+                            <div class="dropdown-option" data-value="spottiswoode">Spottiswoode</div>
+                            <div class="dropdown-option" data-value="minton">Minton</div>
+                            <div class="dropdown-option" data-value="lakeshore">Lakeshore</div>
+                            <div class="dropdown-option" data-value="cairnhillplaza">Cairnhill Plaza</div>
+                            <div class="dropdown-option" data-value="novenasuites">Novena Suites</div>
+                            <div class="dropdown-option" data-value="ferrariapark">Ferraria Park</div>
+                            <div class="dropdown-option" data-value="ecosanctuary">Ecosanctuary</div>
+                            <div class="dropdown-option" data-value="theterrace">The Terrace</div>
+                            <div class="dropdown-option" data-value="riverbay">Riverbay</div>
+                        </div>
+                    </div>
+                    <!-- Original select hidden but kept for logic -->
+                    <select id="cardSiteSelector" autocomplete="off" style="display: none;">
+                        <option value="" disabled selected>-- Select Site --</option>
+                        <option value="waterview">Waterview</option>
+                        <option value="spottiswoode">Spottiswoode</option>
+                        <option value="minton">Minton</option>
+                        <option value="lakeshore">Lakeshore</option>
+                        <option value="cairnhillplaza">Cairnhill Plaza</option>
+                        <option value="novenasuites">Novena Suites</option>
+                        <option value="ferrariapark">Ferraria Park</option>
+                        <option value="ecosanctuary">Ecosanctuary</option>
+                        <option value="theterrace">The Terrace</option>
+                        <option value="riverbay">Riverbay</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down card-select-arrow" style="z-index: 5;"></i>
+                </div>
+            </div>
+
+            <div class="card-date-row">
+                <div class="card-field">
+                    <label>From Date</label>
+                    <div class="card-input-wrapper">
+                        <i class="fa-regular fa-calendar card-input-icon"></i>
+                        <input type="text" id="cardFromDate" placeholder="Select Start Date" autocomplete="off">
+                    </div>
+                </div>
+                <div class="card-field">
+                    <label>To Date</label>
+                    <div class="card-input-wrapper">
+                        <i class="fa-regular fa-calendar card-input-icon"></i>
+                        <input type="text" id="cardToDate" placeholder="Select End Date" autocomplete="off">
+                    </div>
+                </div>
+            </div>
+
+            <button class="card-submit-btn" id="cardSubmitBtn">
+                <i class="fa-solid fa-bolt"></i> Generate Report
+            </button>
+            <div class="card-warning" id="cardWarning"></div>
+        </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="action-bar">
+        <!-- New Mobile Toggle Header -->
+        <div class="mobile-controls-toggle" id="mobileControlsToggle">
+            <span><i class="fa-solid fa-sliders" style="margin-right: 8px;"></i> Data Controls</span>
+            <i class="fa-solid fa-chevron-down"></i>
+        </div>
+
+        <div class="action-bar-inner">
+            <div class="nav-left">
+                <div class="nav-group">
+                    <div class="input-group">
+                        <i class="fa-solid fa-building input-icon"></i>
+                        <select id="siteSelector" class="site-select">
+
+                            <option value="waterview">Waterview</option>
+                            <option value="spottiswoode">Spottiswoode</option>
+                            <option value="minton">Minton</option>
+                            <option value="lakeshore">Lakeshore</option>
+                            <option value="cairnhillplaza" selected>Cairnhill Plaza</option>
+                            <option value="novenasuites">Novena Suites</option>
+                            <option value="ferrariapark">Ferraria Park</option>
+                            <option value="ecosanctuary">Ecosanctuary</option>
+                            <option value="theterrace">The Terrace</option>
+                            <option value="riverbay">Riverbay</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down site-select-arrow"></i>
+                    </div>
+                </div>
+
+                <div class="nav-separator"></div>
+
+                <div class="nav-group">
+                    <div class="input-group">
+                        <i class="fa-regular fa-calendar input-icon"></i>
+                        <input type="text" id="fromDateInput" class="date-input" placeholder="Start Date">
+                    </div>
+                    <span class="date-dash"><i class="fa-solid fa-arrow-right-long" style="font-size: 12px;"></i></span>
+                    <div class="input-group">
+                        <i class="fa-regular fa-calendar input-icon"></i>
+                        <input type="text" id="toDateInput" class="date-input" placeholder="End Date">
+                    </div>
+                    <button id="loadSiteBtn" class="btn btn-load"><i class="fa-solid fa-bolt"></i> Generate</button>
+                </div>
+            </div>
+
+            <div class="nav-right">
+                <div class="nav-group">
+                    <button id="globalEditBtn" class="btn btn-edit"><i class="fa-solid fa-pen-nib"></i> Edit</button>
+                    <button id="globalSaveBtn" class="btn btn-save"><i class="fa-solid fa-check"></i> Save</button>
+                    <button id="downloadPdfBtn" class="btn btn-download"><i class="fa-solid fa-download"></i>
+                        PDF</button>
+                </div>
+
+                <div class="nav-separator"></div>
+
+                <div class="nav-group">
+                    <button id="logoutBtn" class="btn btn-logout" title="Sign Out"><i
+                            class="fa-solid fa-door-open"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container for PDF -->
+    <div id="pdf-content" style="display: none;">
+        <div class="top-border"></div>
+        <div class="container">
+
+            <div class="header-logo">
+                <img src="./interlock_logo.png" alt="INTERLOCK SECURITY AND INVESTIGATION SERVICES PTE LTD"
+                    onerror="this.onerror=null; this.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; this.alt='INTERLOCK SECURITY AND INVESTIGATION SERVICES PTE LTD'; this.style.fontSize='16px'; this.style.color='#2b4cc0'; this.style.fontWeight='bold'; this.style.fontFamily='Arial';">
+            </div>
+
+            <div class="report-header">
+                <h1 class="site-title">Cairnhill Plaza</h1>
+                <div class="report-info">
+                    <h2 class="report-info-title">Report for Smart Parking &<br>Alert System</h2>
+                    <div class="report-date" id="reportDateRange">14-Feb-2026 to 20-Feb-2026</div>
+                </div>
+            </div>
+
+            <hr class="divider-line">
+
+            <h2 class="sub-main-title">Smart Parking Alert System</h2>
+
+            <!-- Vehicle Summary -->
+            <div class="section reveal-item delay-1">
+                <div class="graph-title">Vehicles In / Out</div>
+                <div class="vehicles-metrics">
+                    <div class="metric-item">
+                        <h2 id="vehiclesIn" class="editable-metric">--</h2>
+                        <p>Total Vehicles In</p>
+                    </div>
+                    <div class="metric-divider"></div>
+                    <div class="metric-item">
+                        <h2 id="vehiclesOut" class="editable-metric">--</h2>
+                        <p>Total Vehicles Out</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Type of Vehicles Entry Graph -->
+            <div class="section reveal-item delay-2">
+                <div class="graph-title">Type of Vehicles Entry</div>
+                <div class="graph-container">
+                    <div class="chart-box"
+                        style="flex: 1; display: flex; justify-content: center; align-items: center;">
+                        <div style="width: 100%; max-width: 250px; position: relative;">
+                            <canvas id="entryDonutChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-box" style="flex: 1.5;">
+                        <canvas id="entryLineChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Type of Visitors Graph -->
+            <div class="section reveal-item delay-3">
+                <div class="graph-title">Type of Visitors</div>
+                <div class="graph-container">
+                    <div class="chart-box"
+                        style="flex: 1; display: flex; justify-content: center; align-items: center;">
+                        <div style="width: 100%; max-width: 250px; position: relative;">
+                            <canvas id="visitorDonutChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-box" style="flex: 1.5;">
+                        <canvas id="visitorLineChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================= -->
+            <!--        PAGE 2           -->
+            <!-- ======================= -->
+            <div class="page-break"></div>
+            <div class="top-border"></div>
+
+            <!-- Repeated Header for Page 2 -->
+            <div class="header-logo">
+                <img src="./interlock_logo.png" alt="INTERLOCK SECURITY AND INVESTIGATION SERVICES PTE LTD"
+                    onerror="this.onerror=null; this.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; this.alt='INTERLOCK SECURITY AND INVESTIGATION SERVICES PTE LTD'; this.style.fontSize='16px'; this.style.color='#2b4cc0'; this.style.fontWeight='bold'; this.style.fontFamily='Arial';">
+            </div>
+
+            <div class="report-header">
+                <h1 class="site-title">Cairnhill Plaza</h1>
+                <div class="report-info">
+                    <h2 class="report-info-title">Report for Smart Parking &<br>Alert System</h2>
+                    <div class="report-date" id="reportDateRangePage2">14-Feb-2026 to 20-Feb-2026</div>
+                </div>
+            </div>
+
+            <hr class="divider-line">
+
+            <h1 class="alert-main-title">Alert Report</h1>
+
+            <!-- Page 2 Content -->
+            <div class="section reveal-item delay-1">
+                <div class="alert-section-title">Smart Alert System</div>
+
+                <div class="summary-container">
+                    <div class="summary-box">
+                        <h2 id="totalAlerts">0</h2>
+                        <p>Total Alerts</p>
+                    </div>
+
+                    <div class="summary-box">
+                        <h2 id="openAlerts">0</h2>
+                        <p>Open Alerts</p>
+                    </div>
+
+                    <div class="summary-box">
+                        <h2 id="closedAlerts">0</h2>
+                        <p>Closed Alerts</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section reveal-item delay-2" style="box-shadow: none; background: transparent; padding: 0;">
+                <div class="alert-section-title">Alert By Types</div>
+
+                <table id="alertTable">
+                    <thead>
+                        <tr>
+                            <th>Alert Types</th>
+                            <th>Total Alerts</th>
+                            <th>Open</th>
+                            <th>Closed</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+        </div> <!-- End Container -->
+    </div> <!-- End PDF Content -->
+
+    <script>
+
+        // Check for session
+        // NOTE: auth_token is stored as a COOKIE by index.html (not localStorage)
+        // Only user_name and user_pass (in sessionStorage) are needed to verify login here.
+        // The per-site JWT token is fetched fresh inside loadReport() -> login()
+        const storedSite = localStorage.getItem('selectedSite');
+        const storedUser = sessionStorage.getItem('user_name');
+        const storedPass = sessionStorage.getItem('user_pass');
+
+        // Redirect if credentials are missing
+        if (!storedUser || !storedPass) {
+            window.location.href = 'index.html';
+        }
+
+        // History State Routing: Handle the back button smoothly
+        let currentView = 'selection';
+        history.replaceState({ view: 'selection' }, null, location.href);
+
+        window.addEventListener('popstate', function (event) {
+            if (event.state && event.state.view === 'selection') {
+                document.getElementById('selectionCardWrapper').style.display = 'flex';
+                document.querySelector('.action-bar').classList.remove('visible');
+                document.getElementById("pdf-content").style.setProperty("display", "none", "important");
+                currentView = 'selection';
+            } else if (event.state && event.state.view === 'report') {
+                document.getElementById('selectionCardWrapper').style.display = 'none';
+                document.querySelector('.action-bar').classList.add('visible');
+                document.getElementById("pdf-content").style.setProperty("display", "block", "important");
+                currentView = 'report';
+            } else {
+                // Trap to prevent unauthenticated back navigation out of the app
+                history.pushState({ view: currentView }, null, location.href);
+            }
+        });
+
+        // Check if a report was previously loaded in this session
+        const savedReportSite = sessionStorage.getItem('report_site');
+        const savedReportFrom = sessionStorage.getItem('report_from');
+        const savedReportTo = sessionStorage.getItem('report_to');
+        const hasActiveReport = savedReportSite && savedReportFrom && savedReportTo;
+
+        let BASE_URL = `https://${storedSite || 'cairnhillplaza'}.api.biomex.app`;
+
+        // Default to last 7 days in SGT (UTC+8), computed dynamically
+        function sgtDayToUTC(offsetDays, endOfDay) {
+            const now = new Date();
+            // Shift to SGT by adding 8 hours, set to midnight, then shift back to UTC
+            const sgt = new Date(now.getTime() + 8 * 60 * 60 * 1000);
+            sgt.setUTCHours(0, 0, 0, 0);
+            sgt.setUTCDate(sgt.getUTCDate() + offsetDays);
+            if (endOfDay) sgt.setUTCHours(23, 59, 59, 999);
+            return new Date(sgt.getTime() - 8 * 60 * 60 * 1000).toISOString();
+        }
+
+        let FROM_TIME = sgtDayToUTC(-6, false); // 7 days ago midnight SGT → UTC
+        let TO_TIME = sgtDayToUTC(0, true);   // Today end-of-day SGT → UTC
+
+        // Global storing of charts to allow re-rendering seamlessly
+        let entryDonutChartInstance = null;
+        let entryLineChartInstance = null;
+        let visitorDonutChartInstance = null;
+        let visitorLineChartInstance = null;
+
+        // LOGIN — authenticates to get a JWT token
+        // Credentials may only work on certain sites, so we try the selected site first,
+        // then fall back to the site that worked during the original login
+        async function login() {
+            const userName = sessionStorage.getItem('user_name');
+            const userPass = sessionStorage.getItem('user_pass');
+            if (!userName || !userPass) {
+                window.location.href = 'index.html';
+                throw new Error("No credentials found");
+            }
+
+            // Build list of sites to try: selected site first, then the original login site
+            const selectedSite = BASE_URL.replace('https://', '').split('.')[0];
+            const fallbackSite = storedSite || 'cairnhillplaza';
+            const sitesToTry = [selectedSite];
+            if (fallbackSite !== selectedSite) sitesToTry.push(fallbackSite);
+
+            let lastError = null;
+            for (const site of sitesToTry) {
+                try {
+                    const url = `https://${site}.api.biomex.app/login`;
+                    const res = await fetch(url, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Accept": "application/json"
+                        },
+                        body: JSON.stringify({
+                            user_name: userName,
+                            password: userPass
+                        })
+                    });
+
+                    const data = await res.json();
+                    if (res.ok && data.status) {
+                        return data.data.auth_token;
+                    }
+                    lastError = `Login failed on ${site}`;
+                } catch (err) {
+                    lastError = `Network error on ${site}: ${err.message}`;
+                    console.warn(lastError);
+                }
+            }
+
+            // All attempts failed
+            alert("Login failed. Please check your credentials and try again.");
+            window.location.href = 'index.html';
+            throw new Error(lastError || "Login failed");
+        }
+
+        // VEHICLE SUMMARY
+        async function fetchVehicleSummary(token) {
+            const url =
+                `${BASE_URL}/api/v1/vehicle_entries/tiles?` +
+                `display[]=vehicles_in&` +
+                `display[]=vehicles_out&` +
+                `display[]=visitor_vehicles_in&` +
+                `display[]=visitor_vehicles_out&` +
+                `display[]=visitors_in&` +
+                `from_time=${FROM_TIME}&` +
+                `to_time=${TO_TIME}&` +
+                `page=1&per_page=150`;
+
+            const res = await fetch(url, {
+                headers: { "Authorization": `JWT ${token}` }
+            });
+
+            if (!res.ok) throw new Error("Vehicle Summary API failed");
+            return await res.json();
+        }
+
+        // TYPE OF ENTRIES
+        async function fetchTypeEntries(token) {
+            const url =
+                `${BASE_URL}/api/v1/vehicle_entries/type_of_entries?` +
+                `from_time=${FROM_TIME}&` +
+                `to_time=${TO_TIME}&` +
+                `page=1&per_page=150&entries_per_day=true`;
+
+            const res = await fetch(url, {
+                headers: { "Authorization": `JWT ${token}` }
+            });
+
+            if (!res.ok) throw new Error("Type Entries API failed");
+            return await res.json();
+        }
+
+        // TYPE OF VISITORS
+        async function fetchTypeVisitors(token) {
+            const url =
+                `${BASE_URL}/api/v1/visits/visitor_types?` +
+                `from_time=${FROM_TIME}&` +
+                `to_time=${TO_TIME}&` +
+                `page=1&per_page=150&visitor_types_per_day=true`;
+
+            const res = await fetch(url, {
+                headers: { "Authorization": `JWT ${token}` }
+            });
+
+            if (!res.ok) throw new Error("Visitor Types API failed");
+            return await res.json();
+        }
+
+        async function loadReport() {
+            try {
+
+                const token = await login();
+
+                // Update Date Range
+                const fromDateStr = new Date(FROM_TIME).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).replace(/ /g, "-");
+                const toDateStr = new Date(TO_TIME).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).replace(/ /g, "-");
+
+                document.getElementById("reportDateRange").textContent = `${fromDateStr} to ${toDateStr}`;
+                document.getElementById("reportDateRangePage2").textContent = `${fromDateStr} to ${toDateStr}`;
+
+                // 1️⃣ Vehicle Summary
+                const summaryData = await fetchVehicleSummary(token);
+                document.getElementById("vehiclesIn").textContent =
+                    summaryData.data.vehicles_in?.count || 0;
+                document.getElementById("vehiclesOut").textContent =
+                    summaryData.data.vehicles_out?.count || 0;
+
+                // 2️⃣ Entries Per Day (Data for Charts)
+                const entriesData = await fetchTypeEntries(token);
+
+                const entryLabels = [];
+                const entryTypesSet = new Set();
+
+                // 1. Gather all dates and possible entry type keys
+                entriesData.data.entries_per_day.forEach(item => {
+                    const dateObj = new Date(item.datetime);
+                    const formattedDate = dateObj.toLocaleDateString("en-GB", { day: "numeric", month: "short" }).replace(" ", "-");
+                    entryLabels.push(formattedDate);
+
+                    Object.keys(item).forEach(key => {
+                        if (key !== "datetime") {
+                            entryTypesSet.add(key);
+                        }
+                    });
+                });
+
+                const entryTypes = Array.from(entryTypesSet);
+
+                // 2. Build datasets dynamically based on found types
+                const lineDatasets = [];
+                const donutLabels = [];
+                const donutData = [];
+                const chartColors = ['#597ceb', '#e85f43', '#f48fb1', '#607d8b', '#4ade80', '#fbbf24', '#c084fc', '#2dd4bf'];
+
+                entryTypes.forEach((type, index) => {
+                    const color = chartColors[index % chartColors.length];
+                    const dataPoints = [];
+                    let typeTotal = 0;
+
+                    entriesData.data.entries_per_day.forEach(item => {
+                        const count = item[type] ?? 0;
+                        dataPoints.push(count);
+                        typeTotal += count;
+                    });
+
+                    lineDatasets.push({
+                        label: type,
+                        data: dataPoints,
+                        borderColor: color,
+                        backgroundColor: color,
+                        borderWidth: 2,
+                        tension: 0,
+                        pointRadius: 0,
+                        pointHoverRadius: 5
+                    });
+
+                    donutLabels.push(type);
+                    donutData.push(typeTotal);
+                });
+
+                // Initialize Charts
+                Chart.register(ChartDataLabels);
+
+                if (entryDonutChartInstance) entryDonutChartInstance.destroy();
+                const donutCtx = document.getElementById('entryDonutChart').getContext('2d');
+                entryDonutChartInstance = new Chart(donutCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: donutLabels,
+                        datasets: [{
+                            data: donutData,
+                            backgroundColor: chartColors.slice(0, donutData.length),
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        devicePixelRatio: 2,
+                        aspectRatio: 1,
+                        cutout: '65%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    pointStyle: 'rect'
+                                }
+                            },
+                            datalabels: {
+                                color: '#ffffff',
+                                font: {
+                                    size: 14
+                                },
+                                formatter: (value, ctx) => {
+                                    let sum = 0;
+                                    let dataArr = ctx.chart.data.datasets[0].data;
+                                    dataArr.map(data => {
+                                        sum += data;
+                                    });
+                                    let percentage = (value * 100 / sum).toFixed(1) + "%";
+                                    return percentage;
+                                },
+                                anchor: 'center',
+                                align: 'center'
+                            }
+                        }
+                    }
+                });
+
+                if (entryLineChartInstance) entryLineChartInstance.destroy();
+                const lineCtx = document.getElementById('entryLineChart').getContext('2d');
+                entryLineChartInstance = new Chart(lineCtx, {
+                    type: 'line',
+                    data: {
+                        labels: entryLabels,
+                        datasets: lineDatasets
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        devicePixelRatio: 2,
+                        layout: {
+                            padding: {
+                                top: 20
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Total Vehicles Count'
+                                },
+                                ticks: {
+                                    stepSize: 50
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    maxRotation: 0,
+                                    minRotation: 0
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    pointStyle: 'rect'
+                                }
+                            },
+                            datalabels: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+
+                // 3️⃣ Visitor Types Per Day (Data for Charts)
+                const visitorData = await fetchTypeVisitors(token);
+
+                const visitorLabels = [];
+                const guestData = [];
+                const contractorData = [];
+                const deliveryData = [];
+                const pickupDropData = [];
+
+                let totalGuest = 0;
+                let totalContractor = 0;
+                let totalDelivery = 0;
+                let totalPickupDrop = 0;
+
+                visitorData.data.visitor_types_per_day.forEach(item => {
+                    const dateObj = new Date(item.datetime);
+                    const formattedDate = dateObj.toLocaleDateString("en-GB", { day: "numeric", month: "short" }).replace(" ", "-");
+                    visitorLabels.push(formattedDate);
+
+                    const guest = item.guest ?? 0;
+                    const contractor = item.contractor ?? 0;
+                    const delivery = item.delivery ?? 0;
+                    const pickupDrop = item["pickup/drop"] ?? 0;
+
+                    guestData.push(guest);
+                    contractorData.push(contractor);
+                    deliveryData.push(delivery);
+                    pickupDropData.push(pickupDrop);
+
+                    totalGuest += guest;
+                    totalContractor += contractor;
+                    totalDelivery += delivery;
+                    totalPickupDrop += pickupDrop;
+                });
+
+                // Initialize Visitor Charts
+                if (visitorDonutChartInstance) visitorDonutChartInstance.destroy();
+                const visitorDonutCtx = document.getElementById('visitorDonutChart').getContext('2d');
+                visitorDonutChartInstance = new Chart(visitorDonutCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['guest', 'contractor', 'delivery', 'pickup/drop'],
+                        datasets: [{
+                            data: [totalGuest, totalContractor, totalDelivery, totalPickupDrop],
+                            backgroundColor: ['#ffcdd2', '#4ade80', '#818cf8', '#334155'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        aspectRatio: 1,
+                        cutout: '65%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    pointStyle: 'rect'
+                                }
+                            },
+                            datalabels: {
+                                color: '#ffffff',
+                                font: {
+                                    size: 14
+                                },
+                                formatter: (value, ctx) => {
+                                    let sum = 0;
+                                    let dataArr = ctx.chart.data.datasets[0].data;
+                                    dataArr.map(data => {
+                                        sum += data;
+                                    });
+                                    if (sum === 0 || value === 0) return null;
+                                    let percentage = (value * 100 / sum).toFixed(1) + "%";
+                                    return percentage;
+                                },
+                                anchor: 'center',
+                                align: 'center'
+                            }
+                        }
+                    }
+                });
+
+                if (visitorLineChartInstance) visitorLineChartInstance.destroy();
+                const visitorLineCtx = document.getElementById('visitorLineChart').getContext('2d');
+                visitorLineChartInstance = new Chart(visitorLineCtx, {
+                    type: 'line',
+                    data: {
+                        labels: visitorLabels,
+                        datasets: [
+                            {
+                                label: 'guest',
+                                data: guestData,
+                                borderColor: '#ffcdd2',
+                                backgroundColor: '#ffcdd2',
+                                borderWidth: 2,
+                                tension: 0,
+                                pointRadius: 0,
+                                pointHoverRadius: 5
+                            },
+                            {
+                                label: 'contractor',
+                                data: contractorData,
+                                borderColor: '#4ade80',
+                                backgroundColor: '#4ade80',
+                                borderWidth: 2,
+                                tension: 0,
+                                pointRadius: 0,
+                                pointHoverRadius: 5
+                            },
+                            {
+                                label: 'delivery',
+                                data: deliveryData,
+                                borderColor: '#818cf8',
+                                backgroundColor: '#818cf8',
+                                borderWidth: 2,
+                                tension: 0,
+                                pointRadius: 0,
+                                pointHoverRadius: 5
+                            },
+                            {
+                                label: 'pickup/drop',
+                                data: pickupDropData,
+                                borderColor: '#334155',
+                                backgroundColor: '#334155',
+                                borderWidth: 2,
+                                tension: 0,
+                                pointRadius: 0,
+                                pointHoverRadius: 5
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        devicePixelRatio: 2,
+                        layout: {
+                            padding: {
+                                top: 20
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Total Visitors Count'
+                                },
+                                ticks: {
+                                    stepSize: 0.5
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    maxRotation: 0,
+                                    minRotation: 0
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    pointStyle: 'rect'
+                                }
+                            },
+                            datalabels: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+
+                // 4️⃣ Alert Report Data (Page 2)
+                await loadAlertReport(token);
+
+            } catch (error) {
+                console.error(error);
+                alert(error.message);
+            }
+        }
+
+        // ============================================
+        // ALERT REPORT FUNCTIONS (Moved from api.html)
+        // ============================================
+        async function loadAlertReport(token) {
+            let response = await fetch(`${BASE_URL}/api/v1/alerts?report=true&from_time=${FROM_TIME}&to_time=${TO_TIME}&page=1&per_page=150`, {
+                method: "GET",
+                headers: {
+                    "Authorization": `JWT ${token}`,
+                    "Content-Type": "application/json"
+                }
+            });
+
+            if (!response.ok) throw new Error("Alert Report API failed");
+
+            let data = await response.json();
+            const buckets = data?.aggregation?.alert_type_name?.buckets || [];
+
+            const tableBody = document.querySelector("#alertTable tbody");
+            tableBody.innerHTML = "";
+
+            buckets.forEach(item => {
+                const total = item.doc_count || 0;
+                const open = item.raised?.doc_count || 0;
+                const closed = total - open;
+
+                const row = document.createElement("tr");
+
+                row.innerHTML = `
+            <td>
+                ${item.key}
+                <span class="delete-btn">🗑</span>
+            </td>
+            <td class="total editable-cell">${total}</td>
+            <td class="open editable-cell">${open}</td>
+            <td class="closed">${closed}</td>
+        `;
+
+                tableBody.appendChild(row);
+            });
+
+            // Make table cells updatable
+            attachAlertEvents();
+            updateAlertSummary();
+        }
+
+        // ============================================
+        // GLOBAL EVENT LISTENERS (Edit / Save / Download)
+        // ============================================
+        let isEditMode = false;
+
+        document.getElementById("globalEditBtn").addEventListener("click", function () {
+            isEditMode = true;
+            this.style.display = "none";
+            document.getElementById("globalSaveBtn").style.display = "inline-block";
+
+            // Convert all editable cells to inputs
+            document.querySelectorAll("#alertTable tbody tr").forEach(row => {
+                const totalCell = row.querySelector(".total");
+                const openCell = row.querySelector(".open");
+
+                totalCell.innerHTML = `<input type="number" value="${totalCell.textContent}" class="count-input totalInput">`;
+                openCell.innerHTML = `<input type="number" value="${openCell.textContent}" class="count-input openInput">`;
+
+                const totalInput = row.querySelector(".totalInput");
+                const openInput = row.querySelector(".openInput");
+                const closedCell = row.querySelector(".closed");
+
+                function updateRowClosed() {
+                    const t = parseInt(totalInput.value) || 0;
+                    const o = parseInt(openInput.value) || 0;
+                    closedCell.textContent = t - o;
+                    updateAlertSummary();
+                }
+
+                totalInput.addEventListener("input", updateRowClosed);
+                openInput.addEventListener("input", updateRowClosed);
+            });
+
+            // Convert Vehicle Metric H2s to inputs
+            document.querySelectorAll(".editable-metric").forEach(h2 => {
+                const val = h2.textContent.trim() === "--" ? 0 : h2.textContent.trim();
+                h2.innerHTML = `<input type="number" value="${val}" class="metric-edit-input">`;
+            });
+        });
+
+        document.getElementById("globalSaveBtn").addEventListener("click", function () {
+            isEditMode = false;
+            this.style.display = "none";
+            document.getElementById("globalEditBtn").style.setProperty("display", "inline-flex", "important");
+
+            // Convert inputs back to text
+            document.querySelectorAll("#alertTable tbody tr").forEach(row => {
+                const totalInput = row.querySelector(".totalInput");
+                const openInput = row.querySelector(".openInput");
+
+                if (totalInput && openInput) {
+                    const tVal = parseInt(totalInput.value) || 0;
+                    const oVal = parseInt(openInput.value) || 0;
+
+                    row.querySelector(".total").textContent = tVal;
+                    row.querySelector(".open").textContent = oVal;
+                    row.querySelector(".closed").textContent = tVal - oVal;
+                }
+            });
+
+            // Convert Vehicle inputs back to H2 text
+            document.querySelectorAll(".editable-metric").forEach(h2 => {
+                const input = h2.querySelector("input");
+                if (input) {
+                    h2.textContent = input.value;
+                }
+            });
+
+            updateAlertSummary();
+        });
+
+        document.getElementById("downloadPdfBtn").addEventListener("click", function () {
+            // Force save if user is currently editing
+            if (isEditMode) {
+                document.getElementById("globalSaveBtn").click();
+            }
+
+            const element = document.getElementById('pdf-content');
+
+            // Force element visible for html2canvas capture
+            element.style.setProperty("display", "block", "important");
+            document.body.classList.add('pdf-export-mode');
+
+            // Hide trash icons globally for PDF output
+            const style = document.createElement('style');
+            style.innerHTML = `.delete-btn { display: none !important; }`;
+            document.head.appendChild(style);
+
+            const siteName = document.querySelector('.site-title')?.textContent.trim() || 'Site';
+            const fParts = FROM_TIME.split('T')[0].split('-');
+            const tParts = TO_TIME.split('T')[0].split('-');
+            const dateStr = `${fParts[2]}/${fParts[1]}/${fParts[0]} to ${tParts[2]}/${tParts[1]}/${tParts[0]}`;
+            const finalFileName = `${siteName} Weekly Report (${dateStr}).pdf`;
+
+            const opt = {
+                margin: 0,
+                filename: finalFileName,
+                image: { type: 'jpeg', quality: 1.0 },
+                pagebreak: { mode: 'css', avoid: 'tr' },
+                html2canvas: { scale: 3, useCORS: true, logging: true, allowTaint: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            // Wait for DOM repaint before capturing
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    html2pdf().set(opt).from(element).save().then(() => {
+                        document.body.classList.remove('pdf-export-mode');
+                        document.head.removeChild(style);
+                    }).catch(err => {
+                        console.error("PDF generation failed:", err);
+                        document.body.classList.remove('pdf-export-mode');
+                        document.head.removeChild(style);
+                    });
+                });
+            });
+        });
+
+        function attachAlertEvents() {
+            document.querySelectorAll("#alertTable tbody tr").forEach(row => {
+                const deleteBtn = row.querySelector(".delete-btn");
+                if (deleteBtn) {
+                    deleteBtn.addEventListener("click", function () {
+                        row.remove();
+                        updateAlertSummary();
+                    });
+                }
+            });
+        }
+
+        function updateAlertSummary() {
+            let totalSum = 0;
+            let openSum = 0;
+            let closedSum = 0;
+
+            document.querySelectorAll("#alertTable tbody tr").forEach(row => {
+                const total = parseInt(row.querySelector(".total").textContent) || 0;
+                const open = parseInt(row.querySelector(".open").textContent) || 0;
+                const closed = parseInt(row.querySelector(".closed").textContent) || 0;
+
+                totalSum += total;
+                openSum += open;
+                closedSum += closed;
+            });
+
+            document.getElementById("totalAlerts").textContent = totalSum;
+            document.getElementById("openAlerts").textContent = openSum;
+            document.getElementById("closedAlerts").textContent = closedSum;
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- DOM Elements ---
+            const fromInput = document.getElementById("fromDateInput");
+            const toInput = document.getElementById("toDateInput");
+            const cardFromInput = document.getElementById('cardFromDate');
+            const cardToInput = document.getElementById('cardToDate');
+            const siteSelector = document.getElementById("siteSelector");
+            const cardSiteSelector = document.getElementById('cardSiteSelector');
+            const loadSiteBtn = document.getElementById("loadSiteBtn");
+            const cardSubmitBtn = document.getElementById('cardSubmitBtn');
+            const logoutBtn = document.getElementById("logoutBtn");
+
+            const today = new Date().toISOString().split('T')[0];
+
+            /* --- Flatpickr Global Config --- */
+            const basePickerConfig = {
+                dateFormat: "Y-m-d",
+                altInput: true,
+                altFormat: "d-M-Y",
+                allowInput: true,
+                theme: "dark",
+                disableMobile: true,
+                maxDate: today,
+                altInputClass: "date-input",
+                // Ensure calendar is appended to body to avoid overflow issues
+                static: false,
+                appendTo: document.body
+            };
+
+            /* --- Initialize Nav Bar Pickers --- */
+            const navFromPicker = flatpickr(fromInput, {
+                ...basePickerConfig,
+                defaultDate: FROM_TIME.split("T")[0],
+                onChange: function (selectedDates, dateStr) {
+                    if (!dateStr) {
+                        navToPicker.set("minDate", null);
+                        navToPicker.set("maxDate", today);
+                        return;
+                    }
+                    navToPicker.set("minDate", dateStr);
+                    const maxDate = new Date(dateStr);
+                    maxDate.setDate(maxDate.getDate() + 6);
+                    const maxDateStr = maxDate.toISOString().split("T")[0];
+                    const finalMax = maxDateStr > today ? today : maxDateStr;
+                    navToPicker.set("maxDate", finalMax);
+
+                    if (!toInput.value || toInput.value < dateStr || toInput.value > finalMax) {
+                        navToPicker.setDate(finalMax);
+                    }
+                }
+            });
+
+            const navToPicker = flatpickr(toInput, {
+                ...basePickerConfig,
+                defaultDate: TO_TIME.split("T")[0]
+            });
+
+            /* --- Initialize Card Pickers --- */
+            const cardFromPicker = flatpickr(cardFromInput, {
+                ...basePickerConfig,
+                altInputClass: "card-flatpickr-input",
+                onChange: function (selectedDates, dateStr) {
+                    if (!dateStr) {
+                        cardToPicker.set("minDate", null);
+                        cardToPicker.set("maxDate", today);
+                        cardToPicker.clear();
+                        return;
+                    }
+                    cardToPicker.set("minDate", dateStr);
+                    const maxDate = new Date(dateStr);
+                    maxDate.setDate(maxDate.getDate() + 6);
+                    const maxDateStr = maxDate.toISOString().split("T")[0];
+                    const finalMax = maxDateStr > today ? today : maxDateStr;
+                    cardToPicker.set("maxDate", finalMax);
+
+                    // Auto-set to end of the window
+                    cardToPicker.setDate(finalMax);
+                }
+            });
+
+            const cardToPicker = flatpickr(cardToInput, {
+                ...basePickerConfig,
+                altInputClass: "card-flatpickr-input"
+            });
+
+            // Set initial constraints for Nav Bar
+            if (fromInput.value) {
+                const dateStr = fromInput.value;
+                navToPicker.set("minDate", dateStr);
+                const maxDate = new Date(dateStr);
+                maxDate.setDate(maxDate.getDate() + 6);
+                const maxDateStr = maxDate.toISOString().split("T")[0];
+                const finalMax = maxDateStr > today ? today : maxDateStr;
+                navToPicker.set("maxDate", finalMax);
+            }
+
+            // --- CARD SUBMIT (initial entry point) ---
+            cardSubmitBtn.addEventListener('click', function () {
+                const warning = document.getElementById('cardWarning');
+
+                // Validation
+                const missing = [];
+                if (!cardSiteSelector.value) missing.push('Site');
+                if (!cardFromInput.value) missing.push('From Date');
+                if (!cardToInput.value) missing.push('To Date');
+
+                if (missing.length > 0) {
+                    warning.textContent = 'Please select: ' + missing.join(', ');
+                    warning.style.display = 'block';
+                    setTimeout(() => { warning.style.display = 'none'; }, 3000);
+                    return;
+                }
+                warning.style.display = 'none';
+
+                // Sync card values to nav bar
+                siteSelector.value = cardSiteSelector.value;
+                navFromPicker.setDate(cardFromInput.value);
+                navToPicker.setDate(cardToInput.value);
+
+                // Trigger the nav bar's Load/Submit
+                loadSiteBtn.click();
+
+                // State Management
+                currentView = 'report';
+                history.pushState({ view: 'report' }, null, location.href);
+
+                // Hide card, show nav bar
+                document.getElementById('selectionCardWrapper').style.display = 'none';
+                document.querySelector('.action-bar').classList.add('visible');
+            });
+
+            loadSiteBtn.addEventListener("click", function () {
+                const selectedSite = siteSelector.value;
+                const selectedSiteName = siteSelector.options[siteSelector.selectedIndex].text;
+
+                // Update Base URL
+                BASE_URL = `https://${selectedSite}.api.biomex.app`;
+
+                // Update Dates — SGT to UTC conversion (SGT = UTC+8)
+                if (fromInput.value) {
+                    FROM_TIME = new Date(`${fromInput.value}T00:00:00+08:00`).toISOString();
+                }
+                if (toInput.value) {
+                    TO_TIME = new Date(`${toInput.value}T23:59:59+08:00`).toISOString();
+                }
+
+                // Update Titles on both pages
+                document.querySelectorAll(".site-title").forEach(el => {
+                    el.textContent = selectedSiteName;
+                });
+
+                // Show loader
+                const overlay = document.getElementById('loadingOverlay');
+                overlay.classList.add('active');
+
+                // Save current selection to session so refresh restores it
+                sessionStorage.setItem('report_site', selectedSite);
+                sessionStorage.setItem('report_from', fromInput.value);
+                sessionStorage.setItem('report_to', toInput.value);
+
+                // Reload data
+                loadReport().then(() => {
+                    // Show report content and buttons
+                    document.getElementById("pdf-content").style.setProperty("display", "block", "important");
+                    document.getElementById("globalEditBtn").style.setProperty("display", "inline-flex", "important");
+                    document.getElementById("downloadPdfBtn").style.setProperty("display", "inline-flex", "important");
+                }).catch(err => {
+                    console.error(err);
+                }).finally(() => {
+                    overlay.classList.remove('active');
+                });
+            });
+
+            // On refresh with a previous report session, restore and auto-load
+            if (hasActiveReport) {
+                // Restore nav bar values
+                siteSelector.value = savedReportSite;
+                navFromPicker.setDate(savedReportFrom);
+                navToPicker.setDate(savedReportTo);
+
+                // Hide card, show nav bar
+                document.getElementById('selectionCardWrapper').style.display = 'none';
+                document.querySelector('.action-bar').classList.add('visible');
+
+                // State Management
+                currentView = 'report';
+                history.replaceState({ view: 'report' }, null, location.href);
+
+                // Auto-trigger load
+                loadSiteBtn.click();
+            }
+
+            logoutBtn.addEventListener("click", function () {
+                localStorage.removeItem('auth_token');
+                localStorage.removeItem('selectedSite');
+                sessionStorage.removeItem('user_name');
+                sessionStorage.removeItem('user_pass');
+                sessionStorage.removeItem('report_site');
+                sessionStorage.removeItem('report_from', fromInput.value);
+                sessionStorage.removeItem('report_to', toInput.value);
+                window.location.href = 'index.html';
+            });
+
+            // --- Custom Dropdown Initialization ---
+            function initCustomDropdown() {
+                const dropdown = document.getElementById('customSiteDropdown');
+                const trigger = document.getElementById('dropdownTrigger');
+                const options = document.querySelectorAll('.dropdown-option');
+                const realSelect = document.getElementById('cardSiteSelector');
+                const triggerText = document.getElementById('triggerText');
+
+                if (!dropdown || !trigger) return;
+
+                trigger.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    dropdown.classList.toggle('active');
+                });
+
+                options.forEach(option => {
+                    option.addEventListener('click', () => {
+                        const val = option.dataset.value;
+                        const text = option.innerText;
+
+                        // Update trigger UI
+                        triggerText.innerText = text;
+                        triggerText.style.color = '#fff';
+
+                        // Update real select for existing logic
+                        realSelect.value = val;
+                        realSelect.dispatchEvent(new Event('change'));
+
+                        // Update selection highlight
+                        options.forEach(opt => opt.classList.remove('selected'));
+                        option.classList.add('selected');
+
+                        dropdown.classList.remove('active');
+                    });
+                });
+
+                // Close when clicking outside
+                document.addEventListener('click', () => {
+                    dropdown.classList.remove('active');
+                });
+            }
+
+            initCustomDropdown();
+
+            // --- Mobile Controls Toggle ---
+            const mobileToggle = document.getElementById('mobileControlsToggle');
+            const actionBarTop = document.querySelector('.action-bar');
+
+            if (mobileToggle) {
+                mobileToggle.addEventListener('click', function () {
+                    actionBarTop.classList.toggle('controls-active');
+                });
+            }
+
+            // --- Auto-hide Action Bar on Scroll (Mobile) ---
+            let lastScrollTop = 0;
+            const actionBar = document.querySelector('.action-bar');
+
+            window.addEventListener('scroll', function () {
+                if (window.innerWidth > 768) return;
+
+                let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+                // Behavior: 
+                // Scrolling down (finger moves up) -> Hide bar
+                // Scrolling up (finger moves down) -> Show bar
+                if (scrollTop > lastScrollTop && scrollTop > 100) {
+                    actionBar.classList.add('hide-nav');
+                } else {
+                    actionBar.classList.remove('hide-nav');
+                }
+
+                lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+            }, false);
+        });
+    </script>
+
+</body>
+
+</html>

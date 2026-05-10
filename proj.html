@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Site Management Dashboard - Analytics</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <style>
+    /* --- Critical Loader Styles (Immediate Visibility) --- */
+    #initial-loader {
+      position: fixed;
+      inset: 0;
+      background: #020617;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s;
+    }
+    #initial-loader.fade-out { opacity: 0; visibility: hidden; }
+
+    .loader-visual { position: relative; width: 100px; height: 100px; margin-bottom: 2rem; }
+    .loader-circle {
+      position: absolute; inset: 0; border: 3px solid transparent;
+      border-top-color: #6366f1; border-radius: 50%;
+      animation: spin 1.5s linear infinite;
+    }
+    .loader-circle:nth-child(2) { inset: 10px; border-top-color: #8b5cf6; animation: spin 2s linear infinite reverse; }
+    .loader-circle:nth-child(3) { inset: 20px; border-top-color: #ec4899; animation: spin 1s linear infinite; }
+    .loader-icon {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 1.5rem; animation: pulse 2s ease-in-out infinite;
+    }
+    .loader-text-container { text-align: center; }
+    .loader-title {
+      font-size: 1.25rem; font-weight: 700; letter-spacing: 2px; color: white;
+      text-transform: uppercase; margin-bottom: 0.5rem;
+      background: linear-gradient(to right, #818cf8, #a78bfa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .loader-sub { color: #94a3b8; font-size: 0.875rem; font-weight: 300; letter-spacing: 1px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%, 100% { opacity: 0.5; transform: scale(0.95); } 50% { opacity: 1; transform: scale(1.05); } }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="proj.css?v=1.33" />
+</head>
+
+<body>
+  <!-- Initial Page Loader (Top of Body) -->
+  <div id="initial-loader">
+    <div class="loader-visual">
+      <div class="loader-circle"></div>
+      <div class="loader-circle"></div>
+      <div class="loader-circle"></div>
+      <div class="loader-icon">
+        <i class="fas fa-shield-halved"></i>
+      </div>
+    </div>
+    <div class="loader-text-container">
+      <div class="loader-title">Security Dashboard</div>
+      <div class="loader-sub">Synchronizing analytics...</div>
+    </div>
+  </div>
+
+  <script>
+    function checkLoginStatus() {
+      const userName = sessionStorage.getItem('user_name');
+      const userPass = sessionStorage.getItem('user_pass');
+      const reportType = sessionStorage.getItem('report_type');
+      if (!userName || !userPass || reportType !== 'daily') {
+        window.location.replace("index.html");
+      }
+    }
+    checkLoginStatus();
+  </script>
+
+  <!-- Ambient Background -->
+  <div class="animated-bg">
+    <div class="radar-sweep"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="header-content">
+      <div class="header-left">
+        <div class="logo-container">
+          <i class="fas fa-cube"></i>
+        </div>
+        <div class="header-text">
+          <h1 class="dashboard-title">Site Management</h1>
+          <p class="dashboard-subtitle">
+            <i class="fas fa-signal"></i> Live Analytics
+          </p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="header-badge">
+          <i class="fas fa-shield-alt"></i>
+          <span>Admin Access</span>
+        </div>
+        <button id="logoutBtn" class="logout-btn" title="Sign Out">
+          <i class="fas fa-sign-out-alt"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <!-- Controls Section -->
+    <section class="filters-section">
+      <div class="filters-card">
+        <div class="card-header" onclick="toggleFilters()" style="cursor: pointer;">
+          <div class="card-header-content" style="justify-content: space-between; width: 100%;">
+            <div style="display: flex; align-items: center; gap: 1rem; flex: 1;">
+              <div class="section-icon">
+                <i class="fas fa-sliders-h"></i>
+              </div>
+              <h3 class="section-title">Data Controls</h3>
+            </div>
+            <i class="fas fa-chevron-down mobile-toggle-icon" id="filterToggleIcon"></i>
+          </div>
+        </div>
+
+        <div class="filters-grid">
+          <!-- Site Selector -->
+          <div class="filter-group">
+            <label><i class="fas fa-building"></i> Site</label>
+            <div class="select-wrapper">
+              <select id="siteSelect">
+                <option value="" selected disabled hidden>Select Location...</option>
+                <option value="waterview">Waterview</option>
+                <option value="riverbay">Riverbay</option>
+                <option value="waterwoods">Waterwoods</option>
+                <option value="theterrace">The Terrace</option>
+                <option value="minton">Minton</option>
+                <option value="ferrariapark">Ferrariapark</option>
+                <option value="lakeshore">Lakeshore</option>
+              </select>
+              <i class="fas fa-chevron-down select-icon"></i>
+            </div>
+          </div>
+
+          <!-- Date From -->
+          <div class="filter-group">
+            <label><i class="fas fa-calendar-alt"></i> Start Date</label>
+            <div class="datetime-input-wrapper">
+              <input type="text" id="frmmydate" class="datetime-input" placeholder="Start Date..." />
+              <i class="far fa-calendar datetime-icon"></i>
+            </div>
+          </div>
+
+          <!-- Date To -->
+          <div class="filter-group">
+            <label><i class="fas fa-calendar-alt"></i> End Date</label>
+            <div class="datetime-input-wrapper">
+              <input type="text" id="tomydate" class="datetime-input" placeholder="End Date..." />
+              <i class="far fa-calendar datetime-icon"></i>
+            </div>
+          </div>
+
+          <!-- Action -->
+
+          <!-- Removed duplicate download button -->
+
+          <!-- Action (Desktop Only) -->
+          <div class="filter-group desktop-only">
+            <label>&nbsp;</label> <!-- Invisible label for alignment -->
+            <div class="action-buttons-desktop" style="display: flex; gap: 10px; justify-content: flex-end; width: 100%;">
+              <button id="fetch_details_desktop" class="btn-primary btn-anim">
+                <div class="btn-icon"><i class="fas fa-search"></i></div>
+                <div class="btn-text"><span>Generate Report</span></div>
+                <div class="btn-shine"></div>
+              </button>
+
+              <button id="downloadReportBtn_desktop" class="btn-success btn-anim collapsed" style="display: none;"
+                title="Download Report">
+                <div class="btn-icon"><i class="fas fa-download"></i></div>
+                <div class="btn-text"><span>Download Report</span></div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Content Section -->
+    <section class="metrics-section">
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state">
+        <div class="empty-state-icon">
+          <i class="fas fa-chart-pie"></i>
+        </div>
+        <h3>No Data Generated</h3>
+        <p>
+          Please select a site and date range above to visualize the analytics
+          data.
+        </p>
+      </div>
+
+      <div class="chart-section hidden" id="chartSection">
+        <!-- Left: Mixed Bar Graph -->
+        <div class="chart-wrapper">
+          <canvas id="laneBarChart"></canvas>
+        </div>
+        <!-- Right: Pie Chart -->
+        <div class="chart-wrapper">
+          <canvas id="entryPieChart"></canvas>
+        </div>
+      </div>
+
+      <style>
+.section-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: white;
+  margin-top: 1.5rem;
+  margin-bottom: 1.25rem;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0.6rem 1.25rem;
+  border-left: 5px solid var(--primary);
+  background: linear-gradient(90deg, rgba(99, 102, 241, 0.15) 0%, transparent 100%);
+  border-radius: 0 12px 12px 0;
+  position: relative;
+  flex: 1;
+}
+
+.section-title::after {
+  content: "ACTIVE MONITOR";
+  font-size: 0.65rem;
+  letter-spacing: 1px;
+  opacity: 0.5;
+  color: var(--success);
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--success);
+  border-radius: 4px;
+  margin-left: auto;
+}
+
+.chart-wrapper {
+  height: 420px;
+  position: relative;
+  background: rgba(15, 23, 42, 0.5);
+  padding: 2rem;
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  transition: transform 0.3s ease;
+}
+
+.chart-wrapper:hover {
+  transform: translateY(-5px);
+  border-color: rgba(99, 102, 241, 0.2);
+}
+
+.chart-wrapper::after {
+  content: "";
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  width: 10px;
+  height: 10px;
+  border-top: 2px solid var(--success);
+  border-right: 2px solid var(--success);
+  opacity: 0.5;
+}
+
+.metric-card {
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: var(--radius-xl);
+  padding: 1.75rem;
+  position: relative;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: fadeInUp 0.8s ease-out forwards;
+  opacity: 0;
+}
+
+.metric-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.metric-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  border-color: rgba(99, 102, 241, 0.3);
+  box-shadow: 0 20px 40px -15px rgba(99, 102, 241, 0.2);
+  background: rgba(30, 41, 59, 0.8);
+}
+
+.metric-card:hover::before {
+  opacity: 1;
+}
+
+.metric-icon-wrapper {
+  width: 54px;
+  height: 54px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), transparent);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s;
+  color: var(--primary-light);
+}
+
+.metric-card:hover .metric-icon-wrapper {
+  transform: rotate(10deg) scale(1.1);
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+}
+
+.metric-label {
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.metric-value {
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+  background: linear-gradient(to bottom, #fff, #94a3b8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Technical Corner Accents for Cards */
+.metric-card::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  border-right: 2px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s;
+}
+
+.metric-card:hover::after {
+  border-color: var(--primary);
+  width: 20px;
+  height: 20px;
+}
+
+        /* --- Premium Flatpickr Design --- */
+        .flatpickr-calendar {
+          background: rgba(15, 23, 42, 0.95) !important;
+          border: 1px solid rgba(99, 102, 241, 0.3) !important;
+          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8) !important;
+          border-radius: 20px !important;
+          backdrop-filter: blur(20px) !important;
+          padding: 15px !important;
+          margin-top: 15px !important;
+          animation: flatpickrFadeIn 0.3s ease-out;
+        }
+
+        @keyframes flatpickrFadeIn {
+          from { opacity: 0; transform: translateY(-10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        .flatpickr-calendar::before, .flatpickr-calendar::after {
+          border-bottom-color: #1e293b !important;
+        }
+
+        .flatpickr-day {
+          color: var(--text-primary) !important;
+          border-radius: var(--radius-sm) !important;
+          transition: var(--transition-fast) !important;
+        }
+
+        .flatpickr-day:hover, .flatpickr-day:focus {
+          background: rgba(99, 102, 241, 0.1) !important;
+          color: var(--primary-light) !important;
+          border-color: transparent !important;
+        }
+
+        .flatpickr-day.selected, .flatpickr-day.startRange, .flatpickr-day.endRange {
+          background: linear-gradient(135deg, var(--primary), var(--accent)) !important;
+          box-shadow: var(--shadow-glow) !important;
+          border-color: transparent !important;
+          color: white !important;
+        }
+
+        .flatpickr-day.flatpickr-disabled, .flatpickr-day.prevMonthDay, .flatpickr-day.nextMonthDay {
+          color: var(--text-tertiary) !important;
+          opacity: 0.3 !important;
+        }
+
+        .flatpickr-month {
+          color: white !important;
+          fill: white !important;
+        }
+
+        .flatpickr-current-month {
+          font-weight: 600 !important;
+        }
+
+        .flatpickr-weekday {
+          color: var(--text-tertiary) !important;
+          font-weight: 700 !important;
+          font-size: 0.75rem !important;
+          text-transform: uppercase !important;
+        }
+
+        /* ---- Time picker dark fix ---- */
+        .flatpickr-time {
+          background: #1e293b !important;
+          border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+          border-radius: 0 0 10px 10px !important;
+        }
+
+        .flatpickr-time .numInputWrapper {
+          background: transparent !important;
+          border: none !important;
+        }
+
+        .flatpickr-time .numInputWrapper:hover {
+          background: rgba(99, 102, 241, 0.1) !important;
+        }
+
+        .flatpickr-time input.flatpickr-hour,
+        .flatpickr-time input.flatpickr-minute,
+        .flatpickr-time input.flatpickr-second {
+          background: #1e293b !important;
+          color: #818cf8 !important;
+          font-weight: 700 !important;
+          font-size: 1rem !important;
+          border: none !important;
+          border-radius: 6px !important;
+          outline: none !important;
+          box-shadow: none !important;
+        }
+
+        .flatpickr-time input:focus {
+          background: rgba(99,102,241,0.15) !important;
+        }
+
+        .flatpickr-time .flatpickr-time-separator,
+        .flatpickr-time .flatpickr-am-pm {
+          color: #94a3b8 !important;
+          background: transparent !important;
+        }
+
+        .flatpickr-time .flatpickr-am-pm:hover {
+          background: rgba(99,102,241,0.15) !important;
+          color: #818cf8 !important;
+        }
+
+        .numInputWrapper span.arrowUp:after { border-bottom-color: var(--primary-light) !important; }
+        .numInputWrapper span.arrowDown:after { border-top-color: var(--primary-light) !important; }
+
+        /* ---- Month/Year dropdown dark fix ---- */
+        .flatpickr-monthDropdown-months {
+          background: #1e293b !important;
+          color: #f8fafc !important;
+          border: 1px solid rgba(255,255,255,0.15) !important;
+          border-radius: 6px !important;
+          padding: 2px 6px !important;
+          font-family: 'Inter', sans-serif !important;
+          font-size: 0.9rem !important;
+          font-weight: 600 !important;
+          cursor: pointer !important;
+          outline: none !important;
+          -webkit-appearance: none !important;
+          appearance: none !important;
+        }
+
+        .flatpickr-monthDropdown-months:hover,
+        .flatpickr-monthDropdown-months:focus {
+          background: #2d3f5c !important;
+          border-color: rgba(99,102,241,0.5) !important;
+        }
+
+        .flatpickr-monthDropdown-months option {
+          background: #1e293b !important;
+          color: #f8fafc !important;
+        }
+
+        /* Year input */
+        .flatpickr-current-month input.numInput {
+          background: transparent !important;
+          color: #f8fafc !important;
+          border: 1px solid transparent !important;
+          border-radius: 6px !important;
+          font-weight: 700 !important;
+          font-size: 0.9rem !important;
+          padding: 2px 4px !important;
+        }
+
+        .flatpickr-current-month input.numInput:hover,
+        .flatpickr-current-month input.numInput:focus {
+          background: rgba(99,102,241,0.15) !important;
+          border-color: rgba(99,102,241,0.4) !important;
+          outline: none !important;
+        }
+
+        /* Nav arrows */
+        .flatpickr-prev-month svg,
+        .flatpickr-next-month svg {
+          fill: #94a3b8 !important;
+          transition: fill 0.2s;
+        }
+        .flatpickr-prev-month:hover svg,
+        .flatpickr-next-month:hover svg {
+          fill: #6366f1 !important;
+        }
+      </style>
+
+      <div class="metrics-main-container hidden" id="metricsContainer">
+
+        <!-- VMS Title -->
+        <h3 class="section-title">Visitor Management System (VMS)</h3>
+        <!-- Row 1: Main Counts -->
+        <div class="metrics-row main-counts">
+          <!-- Visitors -->
+          <div id="totalVisitor" class="metric-card" data-category="visitor">
+            <div class="metric-card-glow"></div>
+            <div class="metric-icon-wrapper">
+              <i class="fas fa-users"></i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">Visitors</div>
+              <div class="metric-value-wrapper">
+                <span class="metric-value" id="visitorCount">0</span>
+                <span class="metric-trend up"></span>
+              </div>
+              <div class="metric-subtitle">
+                <span>View Details</span> <i class="fas fa-arrow-right"></i>
+              </div>
+            </div>
+            <div class="metric-badge">
+              <i class="fas fa-external-link-alt"></i>
+            </div>
+          </div>
+
+          <!-- Contractors -->
+          <div id="totalContractor" class="metric-card" data-category="contractor">
+            <div class="metric-card-glow"></div>
+            <div class="metric-icon-wrapper">
+              <i class="fas fa-hard-hat"></i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">Contractors</div>
+              <div class="metric-value-wrapper">
+                <span class="metric-value" id="contractorCount">0</span>
+                <span class="metric-trend up"></span>
+              </div>
+              <div class="metric-subtitle">
+                <span>View Details</span> <i class="fas fa-arrow-right"></i>
+              </div>
+            </div>
+            <div class="metric-badge">
+              <i class="fas fa-external-link-alt"></i>
+            </div>
+          </div>
+
+          <!-- Deliveries -->
+          <div id="totalDelivery" class="metric-card" data-category="delivery">
+            <div class="metric-card-glow"></div>
+            <div class="metric-icon-wrapper">
+              <i class="fas fa-truck"></i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">Deliveries</div>
+              <div class="metric-value-wrapper">
+                <span class="metric-value" id="deliveryCount">0</span>
+                <span class="metric-trend up"></span>
+              </div>
+              <div class="metric-subtitle">
+                <span>View Details</span> <i class="fas fa-arrow-right"></i>
+              </div>
+            </div>
+            <div class="metric-badge">
+              <i class="fas fa-external-link-alt"></i>
+            </div>
+          </div>
+
+          <!-- PickUp and Drop -->
+          <div id="totalPickupDrop" class="metric-card" data-category="delivery">
+            <div class="metric-card-glow"></div>
+            <div class="metric-icon-wrapper">
+              <i class="fas fa-box-open"></i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">Pickup & Drop</div>
+              <div class="metric-value-wrapper">
+                <span class="metric-value" id="pickupDropCount">0</span>
+                <span class="metric-trend up"></span>
+              </div>
+              <div class="metric-subtitle">
+                <span>View Details</span> <i class="fas fa-arrow-right"></i>
+              </div>
+            </div>
+            <div class="metric-badge">
+              <i class="fas fa-external-link-alt"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- LNPR Title -->
+        <h3 class="section-title">LNPR Records</h3>
+        <!-- Row 2 & 3: Lane Analytics Cluster -->
+        <div class="metrics-grid lane-analytics">
+          <!-- Resident Lane (Hidden) -->
+          <div id="totalResLane" class="metric-card hidden" data-category="resident" style="display: none;">
+            <div class="metric-content">
+              <span class="metric-value" id="resLaneCount">0</span>
+            </div>
+          </div>
+
+          <!-- Original Resident Lane (Top Left) -->
+          <div id="totalOriginalResLane" class="metric-card relative-card" data-category="resident">
+            <span class="top-right-value" id="hiddenResLaneValue"></span>
+            <div class="metric-card-glow"></div>
+            <div class="metric-icon-wrapper">
+              <i class="fas fa-car"></i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">Original Res Lane</div>
+              <div class="metric-value-wrapper">
+                <span class="metric-value" id="originalResLaneCount">0</span>
+                <span class="metric-trend neutral"></span>
+              </div>
+              <div class="metric-subtitle">
+                <span>View Details</span> <i class="fas fa-arrow-right"></i>
+              </div>
+            </div>
+            <div class="metric-badge">
+              <i class="fas fa-external-link-alt"></i>
+            </div>
+          </div>
+
+          <!-- Total Lane Count (Center) -->
+          <div id="totalLaneCountCard" class="metric-card center-card" data-category="analytics">
+            <div class="metric-card-glow"></div>
+            <div class="metric-icon-wrapper">
+              <i class="fas fa-road"></i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">Total Lane Count</div>
+              <div class="metric-value-wrapper">
+                <span class="metric-value" id="totalLaneCount">0</span>
+                <span class="metric-trend up"></span>
+              </div>
+              <div class="metric-subtitle">
+                <span>View Details</span> <i class="fas fa-arrow-right"></i>
+              </div>
+            </div>
+            <div class="metric-badge">
+              <i class="fas fa-external-link-alt"></i>
+            </div>
+          </div>
+
+
+          <!-- Resident Lane No Entry (Top Right) -->
+          <div id="totalResLaneWte" class="metric-card" data-category="alert">
+            <div class="metric-card-glow"></div>
+            <div class="metric-icon-wrapper">
+              <i class="fas fa-minus-circle"></i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">Res Lane (No Entry)</div>
+              <div class="metric-value-wrapper">
+                <span class="metric-value" id="resLaneCountWte">0</span>
+                <span class="metric-trend down"></span>
+              </div>
+              <div class="metric-subtitle">
+                <span>View Details</span> <i class="fas fa-arrow-right"></i>
+              </div>
+            </div>
+            <div class="metric-badge">
+              <i class="fas fa-external-link-alt"></i>
+            </div>
+          </div>
+
+          <!-- Visitor Lane Entry (Bottom Left) -->
+          <div id="totalVisLaneW" class="metric-card" data-category="visitor">
+            <div class="metric-card-glow"></div>
+            <div class="metric-icon-wrapper">
+              <i class="fas fa-id-card"></i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">Vis Lane (Entry)</div>
+              <div class="metric-value-wrapper">
+                <span class="metric-value" id="visLaneCountW">0</span>
+                <span class="metric-trend up"></span>
+              </div>
+              <div class="metric-subtitle">
+                <span>View Details</span> <i class="fas fa-arrow-right"></i>
+              </div>
+            </div>
+            <div class="metric-badge">
+              <i class="fas fa-external-link-alt"></i>
+            </div>
+          </div>
+
+          <!-- Visitor Lane No Entry (Bottom Right) -->
+          <div id="totalVisLaneWte" class="metric-card" data-category="alert">
+            <div class="metric-card-glow"></div>
+            <div class="metric-icon-wrapper">
+              <i class="fas fa-user-slash"></i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">Vis Lane (No Entry)</div>
+              <div class="metric-value-wrapper">
+                <span class="metric-value" id="visLaneCountWte">0</span>
+                <span class="metric-trend neutral"></span>
+              </div>
+              <div class="metric-subtitle">
+                <span>View Details</span> <i class="fas fa-arrow-right"></i>
+              </div>
+            </div>
+            <div class="metric-badge">
+              <i class="fas fa-external-link-alt"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- VA Alerts Title -->
+        <h3 class="section-title">VA Alert Records</h3>
+        <!-- Row 4: Alert Group 1 -->
+        <div class="metrics-row alerts-group-1">
+          <!-- Alerts: People Occupant -->
+          <div id="totalPeopleOccupant" class="metric-card" data-category="alert">
+            <div class="metric-card-glow"></div>
+            <div class="metric-icon-wrapper">
+              <i class="fas fa-walking"></i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">People Alerts</div>
+              <div class="metric-value-wrapper">
+                <span class="metric-value" id="peopleOccupantCount">0</span>
+                <span class="metric-trend down"></span>
+              </div>
+              <div class="metric-subtitle">
+                <span>View Details</span> <i class="fas fa-arrow-right"></i>
+              </div>
+            </div>
+            <div class="metric-badge">
+              <i class="fas fa-external-link-alt"></i>
+            </div>
+          </div>
+
+          <!-- Alerts: Unauthorized Parking -->
+          <div id="totalUnauthorizedParking" class="metric-card" data-category="alert">
+            <div class="metric-card-glow"></div>
+            <div class="metric-icon-wrapper">
+              <i class="fas fa-ban"></i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">Illegal Parking</div>
+              <div class="metric-value-wrapper">
+                <span class="metric-value" id="unauthorizedParkingCount">0</span>
+                <span class="metric-trend down"></span>
+              </div>
+              <div class="metric-subtitle">
+                <span>View Details</span> <i class="fas fa-arrow-right"></i>
+              </div>
+            </div>
+            <div class="metric-badge">
+              <i class="fas fa-external-link-alt"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overstay Title -->
+        <h3 class="section-title">Overstay Records</h3>
+        <!-- Row 5: Alert Group 2 (Overstays) -->
+        <div class="metrics-row alerts-group-2">
+          <!-- Alerts: Contractor Overstay -->
+          <div id="totalContractorOverstay" class="metric-card relative-card" data-category="alert">
+            <span class="top-right-value" id="trueContractorOverstayVal"></span>
+            <div class="metric-card-glow"></div>
+            <div class="metric-icon-wrapper">
+              <i class="fas fa-history"></i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">Contractor Overstay</div>
+              <div class="metric-value-wrapper">
+                <span class="metric-value" id="contractorOverstayCount">0</span>
+                <span class="metric-trend down"></span>
+              </div>
+              <div class="metric-subtitle">
+                <span>View Details</span> <i class="fas fa-arrow-right"></i>
+              </div>
+            </div>
+            <div class="metric-badge">
+              <i class="fas fa-external-link-alt"></i>
+            </div>
+          </div>
+
+          <!-- Alerts: Visitor Overstay -->
+          <div id="totalVisitorOverstay" class="metric-card relative-card" data-category="alert">
+            <span class="top-right-value" id="trueVisitorOverstayVal"></span>
+            <div class="metric-card-glow"></div>
+            <div class="metric-icon-wrapper">
+              <i class="fas fa-user-clock"></i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">Visitor Overstay</div>
+              <div class="metric-value-wrapper">
+                <span class="metric-value" id="visitorOverstayCount">0</span>
+                <span class="metric-trend down"></span>
+              </div>
+              <div class="metric-subtitle">
+                <span>View Details</span> <i class="fas fa-arrow-right"></i>
+              </div>
+            </div>
+            <div class="metric-badge">
+              <i class="fas fa-external-link-alt"></i>
+            </div>
+          </div>
+
+          <!-- Alerts: Delivery Overstay -->
+          <div id="totalDeliveryOverstay" class="metric-card relative-card" data-category="alert">
+            <span class="top-right-value" id="trueDeliveryOverstayVal"></span>
+            <div class="metric-card-glow"></div>
+            <div class="metric-icon-wrapper">
+              <i class="fas fa-shipping-fast"></i>
+            </div>
+            <div class="metric-content">
+              <div class="metric-label">Delivery Overstay</div>
+              <div class="metric-value-wrapper">
+                <span class="metric-value" id="deliveryOverstayCount">0</span>
+                <span class="metric-trend down"></span>
+              </div>
+              <div class="metric-subtitle">
+                <span>View Details</span> <i class="fas fa-arrow-right"></i>
+              </div>
+            </div>
+            <div class="metric-badge">
+              <i class="fas fa-external-link-alt"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Spacer for Mobile Bottom Nav -->
+    <div class="mobile-spacer" style="height: 150px; width: 100%; display: block;"></div>
+  </main>
+
+  <!-- Loader -->
+  <div id="pageLoader" class="hidden">
+    <div class="loader-visual">
+      <div class="loader-circle"></div>
+      <div class="loader-circle"></div>
+      <div class="loader-circle"></div>
+      <div class="loader-icon">
+        <i class="fas fa-shield-halved"></i>
+      </div>
+    </div>
+    <div class="loader-text-container">
+      <div class="loader-title">Fetching Data</div>
+      <div class="loader-sub">Synchronizing analytics...</div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+  <script src="db.js"></script>
+  <script src="proj.js?v=4"></script>
+</body>
+
+</html>

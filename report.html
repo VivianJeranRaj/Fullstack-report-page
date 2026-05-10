@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Security Dashboard Report</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="db.js"></script>
+
+  <script src="db.js"></script>
+
+  <style>
+    /* --- Premium Report Loader --- */
+    #report-loader {
+      position: fixed; inset: 0; background: #0f172a; z-index: 10000;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    #report-loader.fade-out { opacity: 0; visibility: hidden; }
+    .loader-visual { position: relative; width: 100px; height: 100px; margin-bottom: 2rem; }
+    .loader-circle {
+      position: absolute; inset: 0; border: 3px solid transparent;
+      border-top-color: #6366f1; border-radius: 50%;
+      animation: spin 1.5s linear infinite;
+    }
+    .loader-circle:nth-child(2) { inset: 10px; border-top-color: #8b5cf6; animation: spin 2s linear infinite reverse; }
+    .loader-circle:nth-child(3) { inset: 20px; border-top-color: #ec4899; animation: spin 1s linear infinite; }
+    .loader-icon {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 1.5rem; animation: pulse 2s ease-in-out infinite;
+    }
+    .loader-text-container { text-align: center; }
+    .loader-title {
+      font-size: 1.25rem; font-weight: 700; letter-spacing: 2px; color: white;
+      text-transform: uppercase; margin-bottom: 0.5rem;
+      background: linear-gradient(to right, #818cf8, #a78bfa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .loader-sub { color: #94a3b8; font-size: 0.875rem; font-weight: 300; letter-spacing: 1px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%, 100% { opacity: 0.5; transform: scale(0.95); } 50% { opacity: 1; transform: scale(1.05); } }
+
+    /* Core Styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      padding: 20px;
+    }
+
+    .controls {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+      transition: all 0.3s;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-edit {
+      background: #ffc107;
+      color: #000;
+    }
+
+    .btn-pdf {
+      background: #007bff;
+      color: white;
+    }
+
+    /* Creative HUD Edit Mode */
+    .edit-mode [contenteditable="true"] {
+      outline: none !important;
+      background: rgba(15, 23, 42, 0.4);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.2);
+      border-radius: 4px;
+      padding: 0 6px;
+      cursor: text;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      animation: hudGlowPulse 2.5s infinite ease-in-out;
+    }
+    
+    .edit-mode [contenteditable="true"]:hover {
+      background: rgba(99, 102, 241, 0.15);
+      border-color: #818cf8;
+      box-shadow: 0 0 18px rgba(99, 102, 241, 0.4);
+    }
+
+    .edit-mode [contenteditable="true"]:focus {
+      background: rgba(251, 191, 36, 0.1);
+      border-color: #fbbf24;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+      color: #fbbf24 !important;
+    }
+
+    @keyframes hudGlowPulse {
+      0%, 100% { border-color: rgba(99, 102, 241, 0.3); box-shadow: 0 0 8px rgba(99, 102, 241, 0.1); }
+      50% { border-color: rgba(99, 102, 241, 0.6); box-shadow: 0 0 18px rgba(99, 102, 241, 0.3); }
+    }
+    .report-container {
+      width: 100%;
+      max-width: 794px;
+      min-height: 1123px;
+      /* Ensure at least A4 height */
+      padding: 30px;
+      padding-bottom: 80px;
+      /* Increased space for footer to prevent cutoff */
+      box-sizing: border-box;
+      /* Include padding in height */
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      position: relative;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #ddd;
+      padding-bottom: 10px;
+    }
+
+    .logo-section {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-info {
+      text-align: right;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .report-title {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .date-range {
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    .site-name {
+      font-size: 18px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .eco-text {
+      font-size: 10px;
+      color: #333;
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .eco-leaf {
+      color: #66bb6a;
+      font-size: 16px;
+    }
+
+    .go-green {
+      color: #66bb6a;
+      font-weight: bold;
+    }
+
+    /* Layout Grids */
+    .top-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      /* Better spacing between elements */
+    }
+
+    /* Revert middle row to original ratio and alignment */
+    .middle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      /* 2 equal columns */
+      gap: 8px;
+      /* Better spacing between elements */
+      align-items: start;
+      /* Prevent stretching to fill height */
+      flex-grow: 1;
+      /* Take up remaining space */
+    }
+
+    .bottom-section {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 8px;
+      /* Better spacing between elements */
+      margin-top: -15px;
+      /* Move section up slightly */
+    }
+
+    .bottom-left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      /* Better spacing between elements */
+    }
+
+    .special-unauth-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      /* Better spacing between elements */
+    }
+
+    /* Card Component */
+    .card {
+      background: #dadce0;
+      border-radius: 8px 8px 0 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      color: white;
+      font-weight: bold;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      min-height: 28px;
+    }
+
+    .card-header-title {
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      flex-grow: 1;
+    }
+
+    .card-header .count {
+      background: rgba(0, 0, 0, 0.1);
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      border-left: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .card-body {
+      padding: 0;
+      background: #dadce0;
+      overflow: hidden;
+    }
+
+    /* Colors */
+    .bg-red-light {
+      background: #e06666;
+    }
+
+    .bg-blue-light {
+      background: #5b9bd5;
+    }
+
+    .bg-orange {
+      background: #ff9900;
+    }
+
+    .bg-green-olive {
+      background: #9bbb59;
+    }
+
+    .bg-red-vibrant {
+      background: #ff0000;
+    }
+
+    .bg-blue-dark {
+      background: #1f497d;
+    }
+
+    .bg-blue-header {
+      background: #4472c4;
+    }
+
+    .bg-orange-dark {
+      background: #ed7d31;
+    }
+
+    .bg-cyan {
+      background: #4eb9cc;
+    }
+
+    /* Tables */
+    .styled-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      /* Increased for better readability */
+      background: transparent;
+    }
+
+    .styled-table th {
+      background: #808080;
+      color: white;
+      text-align: left;
+      padding: 10px 12px;
+      /* Increased for taller first row tables */
+      font-weight: normal;
+    }
+
+    .styled-table th.right {
+      text-align: right;
+    }
+
+    .styled-table td {
+      padding: 6px 10px;
+      /* Reduced for more compact tables */
+      color: #333;
+      border-bottom: 1px solid #fff;
+    }
+
+    .styled-table td.count-val {
+      text-align: center;
+    }
+
+    /* Total Vehicles Special Table */
+    .total-vehicles-header {
+      background: #9dc3e6;
+      color: white;
+      padding: 5px 10px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 12px;
+      border-radius: 5px 5px 0 0;
+    }
+
+    .total-vehicles-table {
+      width: 100%;
+      font-size: 13px;
+      /* Increased for better readability */
+      border-collapse: collapse;
+      background: #d9d9d9;
+    }
+
+    .total-vehicles-table th {
+      background: #a5a5a5;
+      color: white;
+      padding: 12px;
+      /* Increased from 8px for taller cells */
+      font-weight: normal;
+    }
+
+    .total-vehicles-table td {
+      padding: 12px;
+      /* Increased from 8px for taller cells */
+      border-bottom: 1px solid white;
+      color: black;
+    }
+
+    /* Facilities List */
+    .facilities-list {
+      display: flex;
+      flex-direction: column;
+      background: #e7e6e6;
+      height: 230px;
+      overflow-y: auto;
+      border-radius: 0 0 8px 8px;
+    }
+
+    .facility-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      /* Reduced for more compact display */
+      border-bottom: 1px solid #d0d0d0;
+      font-size: 10px;
+      /* Optimized for compact display */
+      color: #333;
+      flex: 1;
+      min-height: 20px;
+    }
+
+    .facility-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Virtual Patrol Specifics */
+    .patrol-header-row {
+      background: #a5a5a5;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      font-size: 11px;
+      /* Increased from 10px */
+      color: white;
+      text-align: center;
+      padding: 5px 0;
+    }
+
+    .patrol-header-row>div:first-child {
+      text-align: left;
+      padding-left: 10px;
+    }
+
+    .patrol-data-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      font-size: 12px;
+      /* Increased from 11px */
+      padding: 10px 0;
+      /* Increased from 8px */
+      align-items: center;
+      text-align: center;
+      border-bottom: 1px solid #fff;
+    }
+
+    .patrol-data-row>div:first-child {
+      text-align: left;
+      padding-left: 10px;
+      font-weight: bold;
+      font-size: 10px;
+      width: 80%;
+      line-height: 1.2;
+    }
+
+    .green-dot {
+      height: 12px;
+      width: 12px;
+      background: #92d050;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Charts */
+    .chart-box {
+      height: 280px;
+      /* Increased from 220px */
+      position: relative;
+    }
+
+    .chart-box-bar {
+      height: 240px;
+      position: relative;
+      margin-top: 10px;
+    }
+
+    /* Footer */
+    .footer-bar {
+      background: #ed7d31;
+      color: white;
+      padding: 8px 10px;
+      font-size: 9px;
+      font-weight: bold;
+      text-decoration: underline;
+      text-align: center;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+    }
+
+    .page-break {
+      page-break-before: always;
+    }
+
+    body.edit-mode [contenteditable="true"] {
+      outline: none;
+      background: rgba(15, 23, 42, 0.3);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      border-radius: 3px;
+      animation: hudGlowPulse 2.5s infinite ease-in-out;
+    }
+
+    @media print {
+      .controls {
+        display: none !important;
+      }
+
+      body {
+        padding: 0;
+        background: white;
+      }
+
+      .report-container {
+        box-shadow: none;
+        margin: 0;
+        width: 100%;
+        max-width: none;
+        border: none;
+      }
+
+      .page-break {
+        margin-top: 0;
+        padding-top: 0;
+      }
+    }
+
+    /* Mobile Screen Optimization */
+    @media screen and (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+
+      .report-container {
+        width: 100%;
+        max-width: 100%;
+        padding: 15px;
+        height: auto;
+        min-height: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .header {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+      }
+
+      .header-info {
+        text-align: center;
+        align-items: center;
+      }
+
+      /* Stack all grids */
+      .top-row,
+      .middle-row,
+      .bottom-section,
+      .special-unauth-row {
+        grid-template-columns: 1fr !important;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      /* Adjust Chart Heights */
+      .chart-box-bar,
+      .chart-box {
+        height: 250px;
+      }
+
+      /* Make inner tables scrollable if needed */
+      .card-body {
+        overflow-x: auto;
+      }
+
+      .patrol-header-row,
+      .patrol-data-row {
+        min-width: 400px;
+        /* Force scroll */
+      }
+
+      .controls {
+        position: fixed;
+        bottom: 20px;
+        /* Move to bottom for easy access */
+        top: auto;
+        right: 20px;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Initial Page Loader -->
+  <div id="report-loader">
+    <div class="loader-visual">
+      <div class="loader-circle"></div>
+      <div class="loader-circle"></div>
+      <div class="loader-circle"></div>
+      <div class="loader-icon">
+        <i class="fas fa-file-pdf" style="color: #f87171;"></i>
+      </div>
+    </div>
+    <div class="loader-text-container">
+      <div class="loader-title">Assembling Report</div>
+      <div class="loader-sub">Consolidating encrypted data...</div>
+    </div>
+  </div>
+
+  <script>
+    // Fade out report loader
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const loader = document.getElementById('report-loader');
+        if (loader) loader.classList.add('fade-out');
+      }, 2000);
+    });
+
+    window.addEventListener('pageshow', (event) => {
+      const isBackNavigation = event.persisted || (performance.getEntriesByType("navigation")[0]?.type === "back_forward");
+      if (isBackNavigation) {
+        const loader = document.getElementById('report-loader');
+        if (loader) {
+          loader.classList.remove('fade-out');
+          setTimeout(() => {
+            loader.classList.add('fade-out');
+          }, 2000);
+        }
+      }
+    });
+  </script>
+
+  <div class="controls">
+    <button class="btn btn-edit" onclick="toggleEdit()">📝 Edit Mode</button>
+    <button class="btn btn-pdf" onclick="downloadPDF()">📄 Download PDF</button>
+  </div>
+
+  <div class="report-container" id="page1">
+    <!-- Header: Original Layout -->
+    <div class="header">
+      <div class="logo-section">
+        <img
+          src="https://static.wixstatic.com/media/c44eb2_8e23b4de449f48ccaa88697d3eba2ec4~mv2.png/v1/fill/w_104,h_60,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo.png"
+          alt="Interlock Group Logo"
+          style="height: 35px; width: auto; max-width: 80px; object-fit: contain; display: block; margin: 0 auto 5px auto;">
+        <div style="text-align: center;">
+          <div style="font-size: 18px; font-weight: bold; color: #4a4a4a; margin-bottom: 2px;">INTERLOCK</div>
+          <div style="border-top: 1px solid #ccc; width: 120px; margin: 0 auto 2px;"></div>
+          <div style="font-size: 10px; letter-spacing: 3px; color: #888;">G R O U P</div>
+        </div>
+        <div class="eco-text">
+          <span class="eco-leaf">🍃</span>
+          <div>
+            <div>Every 3000 sheets of paper cost us a tree.</div>
+            <div>Let's conserve. <span class="go-green">GOGREEN</span> save environment</div>
+          </div>
+        </div>
+      </div>
+      <div class="header-info">
+        <div class="report-title" contenteditable="false">Daily Report</div>
+        <div class="date-range" contenteditable="false">04-02-2026 12:00 PM TO 05-02-2026 12:00 AM</div>
+        <div class="site-name" contenteditable="false">THE MINTON</div>
+      </div>
+    </div>
+
+    <!-- Row 1: 3 Cards -->
+    <div class="top-row">
+      <!-- Visitor -->
+      <div class="card">
+        <div class="card-header bg-red-light">
+          <span class="card-header-title">Visitor Overstay Vehicles</span>
+          <span class="count" contenteditable="false">00</span>
+        </div>
+        <div class="card-body">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Visitors</th>
+                <th class="right" id="vis-header-1">12:00<br>AM</th>
+                <th class="right" id="vis-header-2">12:30<br>AM</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>No. of Vehicles</td>
+                <td class="count-val" contenteditable="false" id="vis-val-1">00</td>
+                <td class="count-val" contenteditable="false" id="vis-val-2">00</td>
+              </tr>
+              <tr>
+                <td>Action Taken</td>
+                <td class="count-val" contenteditable="false" id="vis-action-1">00</td>
+                <td class="count-val" contenteditable="false" id="vis-action-2">00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <!-- Contractor -->
+      <div class="card">
+        <div class="card-header bg-blue-light">
+          <span class="card-header-title">Contractor Overstay Vehicles</span>
+          <span class="count" contenteditable="false" id='tol-con-ovr'>00</span>
+        </div>
+        <div class="card-body">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Contractors</th>
+                <th class="right" id="con-header-1">06:00 PM</th>
+                <th class="right" id="con-header-2">06:30 PM</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>No. of Vehicles</td>
+                <td class="count-val" contenteditable="false" id="con-val-1">00</td>
+                <td class="count-val" contenteditable="false" id="con-val-2">00</td>
+              </tr>
+              <tr>
+                <td>Action Taken</td>
+                <td class="count-val" contenteditable="false" id="con-action-1">00</td>
+                <td class="count-val" contenteditable="false" id="con-action-2">00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <!-- Delivery -->
+      <div class="card">
+        <div class="card-header bg-orange">
+          <span class="card-header-title">Delivery Overstay Vehicles</span>
+          <span class="count" contenteditable="false" id='tol-del-ovr'>00</span>
+        </div>
+        <div class="card-body">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Delivery</th>
+                <th class="right">Less than<br>30 Mins</th>
+                <th class="right">Greater than<br>30 Mins</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>No. of Vehicles</td>
+                <td class="count-val" contenteditable="false" id="del-less-30">07</td>
+                <td class="count-val" contenteditable="false" id="del-more-30">00</td>
+              </tr>
+              <tr>
+                <td>Action Taken</td>
+                <td class="count-val" contenteditable="false">00</td>
+                <td class="count-val" contenteditable="false" id="del-action-2">00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: Total Vehicles Table and Pickup/Drop Table -->
+    <div class="middle-row">
+      <!-- Total Vehicles Table Only -->
+      <div style="height: 100%; display: flex; flex-direction: column;">
+        <div class="total-vehicles-header" style="width: 100%;">
+          <span>Total Vehicles</span>
+          <span contenteditable="false" id="total-vehicles-count">828</span>
+        </div>
+        <table class="total-vehicles-table" style="margin: 0;">
+          <thead>
+            <tr>
+              <th>Types of lane</th>
+              <th>Registered<br>vehicles</th>
+              <th>Unregistered<br>vehicles</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Resident Lane</td>
+              <td contenteditable="false" id="res-lane-reg">581</td>
+              <td contenteditable="false" id="res-lane-unreg">32</td>
+            </tr>
+            <tr>
+              <td>Visitor Lane</td>
+              <td contenteditable="false" id="vis-lane-reg">39</td>
+              <td contenteditable="false" id="vis-lane-unreg">176</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pick Up Card -->
+      <div class="card" style="flex: none; height: auto;">
+        <div class="card-header bg-green-olive">
+          <span class="card-header-title">Pick up/drop off Overstay</span>
+          <span class="count" contenteditable="false">00</span>
+        </div>
+        <div class="card-body" style="padding: 0;">
+          <table class="styled-table" id="pickup-table" style="border-spacing: 0;">
+            <style>
+              #pickup-table td,
+              #pickup-table th {
+                padding: 8px 10px !important;
+              }
+            </style>
+            <thead>
+              <tr>
+                <th>Pickup/drop</th>
+                <th class="right">Less than<br>15 Mins</th>
+                <th class="right">Greater than<br>15 Mins</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>No. of Vehicles</td>
+                <td class="count-val" contenteditable="false" id="pickup-less-15">00</td>
+                <td class="count-val" contenteditable="false" id="pickup-more-15">00</td>
+              </tr>
+              <tr>
+                <td>Action Taken</td>
+                <td class="count-val" contenteditable="false">00</td>
+                <td class="count-val" contenteditable="false">00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2.5: Bar Chart and Pie Chart -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: -15px;">
+      <!-- Bar Chart -->
+      <div class="chart-box-bar">
+        <canvas id="barChart"></canvas>
+      </div>
+      <!-- Pie Chart -->
+      <div class="card" style="height: 100%;">
+        <div class="card-header bg-blue-header">
+          <span class="card-header-title">Visitor Management System</span>
+        </div>
+        <div class="card-body"
+          style="flex-grow: 1; display: flex; align-items: center; justify-content: center; background: white;">
+          <div class="chart-box" style="width: 100%; height: 240px;">
+            <canvas id="pieChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 3: Bottom Sections -->
+    <div class="bottom-section">
+      <!-- Left Column -->
+      <div class="bottom-left-col">
+        <!-- Special & Unauthorized -->
+        <div class="special-unauth-row">
+          <div class="card">
+            <div class="card-header bg-red-vibrant">
+              <span class="card-header-title">Special Vehicle Entry</span>
+              <span class="count" contenteditable="false">00</span>
+            </div>
+            <div class="card-body" style="padding:15px; display: flex; justify-content: space-between; font-size:12px;">
+              <div style="text-align:center;">Action Taken<div contenteditable="false" id="special-action">00</div>
+              </div>
+              <div style="text-align:center;">Incident Created<div contenteditable="false" id="special-incident">00</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header bg-blue-dark">
+              <span class="card-header-title">Unauthorized Parking</span>
+              <span class="count" contenteditable="false">03</span>
+            </div>
+            <div class="card-body" style="padding:15px; font-size:12px; display:flex; justify-content: space-between;">
+              <span>Action Taken</span>
+              <span contenteditable="false" id="unauth-action">03</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Virtual Patrolling -->
+        <div class="card">
+          <div class="card-header bg-blue-header" style="height: 40px;">
+            <span class="card-header-title"
+              style="flex-direction: column; align-items: flex-start; justify-content: center;">
+              <div>Virtual Patrolling Total</div>
+              <div>Abnormalities</div>
+            </span>
+            <span class="count" style="font-size: 18px;" contenteditable="false">00</span>
+          </div>
+          <div class="card-body">
+            <!-- Reverted inner content -->
+            <div class="patrol-header-row">
+              <div>Checked Timings</div>
+              <div contenteditable="false">10:30 PM</div>
+              <div contenteditable="false">01:30 AM</div>
+              <div contenteditable="false">04:30 AM</div>
+            </div>
+            <div class="patrol-data-row">
+              <div>No. of Abnormalities</div>
+              <div contenteditable="false" id="patrol-abnorm-1">00</div>
+              <div contenteditable="false" id="patrol-abnorm-2">00</div>
+              <div contenteditable="false" id="patrol-abnorm-3">00</div>
+            </div>
+            <div class="patrol-data-row">
+              <div>Action Taken</div>
+              <div contenteditable="false">00</div>
+              <div contenteditable="false">00</div>
+              <div contenteditable="false">00</div>
+            </div>
+            <div class="patrol-data-row" style="border-bottom:none;">
+              <div>Report Sent to</div>
+              <div><span class="green-dot"></span></div>
+              <div><span class="green-dot"></span></div>
+              <div><span class="green-dot"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column (Facilities) -->
+      <div class="bottom-right-col">
+        <div class="card" style="height: 100%;">
+          <div class="card-header bg-orange-dark" style="height: 60px; line-height: 1.2; text-align: center;">
+            <span class="card-header-title" style="display:block; text-align:center; padding-top:10px;">
+              Total Facilities<br>Monitored
+            </span>
+            <span class="count" style="font-size:20px; border-left:1px solid rgba(255,255,255,0.4);"
+              contenteditable="false" id="total-facilities-count">08</span>
+          </div>
+          <div
+            style="background: #a5a5a5; color: white; display: flex; justify-content: space-between; padding: 3px 15px; font-size: 9px;">
+            <span>Facilities</span><span>Counts</span>
+          </div>
+          <div class="facilities-list" id="facilities-list-container">
+            <!-- List Items will be dynamic -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer-bar">
+      Contact Us: tech@interlocksecurity.com.sg
+    </div>
+  </div>
+
+  <!-- Page 2: Alerts & Details -->
+  <div class="report-container page-break" id="page2" style="margin-top: 20px">
+    <div class="header">
+      <div class="logo-section">
+        <img
+          src="https://static.wixstatic.com/media/c44eb2_8e23b4de449f48ccaa88697d3eba2ec4~mv2.png/v1/fill/w_104,h_60,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo.png"
+          alt="Interlock Group Logo"
+          style="height: 35px; width: auto; max-width: 80px; object-fit: contain; display: block; margin: 0 auto 5px auto;">
+        <div style="text-align: center;">
+          <div style="font-size: 18px; font-weight: bold; color: #4a4a4a; margin-bottom: 2px;">INTERLOCK</div>
+          <div style="border-top: 1px solid #ccc; width: 120px; margin: 0 auto 2px;"></div>
+          <div style="font-size: 10px; letter-spacing: 3px; color: #888;">G R O U P</div>
+        </div>
+      </div>
+      <div class="header-info">
+        <div class="report-title" contenteditable="false">Daily Report</div>
+        <div class="date-range" contenteditable="false"></div>
+        <div class="site-name" contenteditable="false"></div>
+      </div>
+    </div>
+
+    <!-- People Occupant Section (Dynamic now) -->
+    <!-- Removed static table -->
+
+    <!-- Unauthorized Parking Section -->
+    <div class="alert-section" style="margin-top: 30px;">
+      <div class="section-title-bar">Unauthorized parking</div>
+      <table class="custom-alert-table">
+        <thead>
+          <tr>
+            <th style="width: 15%">ALERT NAME</th>
+            <th style="width: 10%">TOTAL<br>COUNT</th>
+            <th style="width: 15%">ACTION<br>TAKEN BY<br>RMT</th>
+            <th style="width: 25%">REMARKS BY RMT</th>
+            <th style="width: 15%">ACTION TAKEN BY<br>SECURIT</th>
+            <th style="width: 20%">REMARKS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td contenteditable="false">Unauthorized Parking</td>
+            <td contenteditable="false" class="center-text" id='tot-ip-1' id="tot-ip-1">03</td>
+            <td contenteditable="false" class="center-text" id='tot-ip-2' id="tot-ip-2">03</td>
+            <td contenteditable="false" class="left-align-text">
+              Action 1: RMT called and informed the visitor regarding the illegal parking.<br><br>
+              Action 2: RMT closed the alerts
+            </td>
+            <td contenteditable="false" class="center-text" id='tot-ip-3' id="tot-ip-3">03</td>
+            <td contenteditable="false" class="left-align-text">
+              Action 1: Security resolved the alerts as called and closed.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Container for dynamic overstay tables if needed -->
+    <div id="alert-tables-container" style="margin-top: 30px;"></div>
+  </div>
+
+  <style>
+    /* Specific Styles for Page 2 */
+    .section-title-bar {
+      background: #1f497d;
+      /* Dark Blue */
+      color: white;
+      font-weight: bold;
+      padding: 8px 15px;
+      font-size: 14px;
+    }
+
+    .custom-alert-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .custom-alert-table th {
+      background: #ed7d31;
+      /* Orange Header */
+      color: white;
+      padding: 8px 4px;
+      text-align: center;
+      border: 1px solid white;
+      font-weight: bold;
+      vertical-align: middle;
+    }
+
+    .custom-alert-table td {
+      background: #dce6f1;
+      /* Light Blue/Grey Body */
+      color: black;
+      padding: 10px;
+      border: 1px solid white;
+      vertical-align: middle;
+    }
+
+    .custom-alert-table td.center-text {
+      text-align: center;
+    }
+
+    .custom-alert-table td.left-align-text {
+      text-align: left;
+    }
+  </style>
+
+  <script src="report.js?v=3"></script>
+
+  <script>
+    function checkLoginStatus() {
+      const userName = sessionStorage.getItem('user_name');
+      const userPass = sessionStorage.getItem('user_pass');
+      if (!userName || !userPass) {
+        window.location.replace("index.html");
+      }
+    }
+    checkLoginStatus();
+
+    // Configuration
+    Chart.defaults.font.family = 'Arial';
+    Chart.defaults.font.size = 10;
+    Chart.register(ChartDataLabels);
+
+    // Functionality
+    let editMode = false;
+    function toggleEdit() {
+      editMode = !editMode;
+      const btn = document.querySelector(".btn-edit");
+      const editableElements = document.querySelectorAll("[contenteditable]");
+
+      document.body.classList.toggle("edit-mode", editMode);
+      
+      editableElements.forEach(el => {
+        el.contentEditable = editMode ? "true" : "false";
+      });
+
+      btn.innerHTML = editMode ? "✓ Done" : "📝 Edit Mode";
+      btn.style.background = editMode ? "#28a745" : "#ffc107";
+      btn.style.color = "white";
+    }
+
+    // PDF Download Logic
+    async function downloadPDF() {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF('p', 'mm', 'a4', true); // Enable compression
+      const pages = document.querySelectorAll('.report-container'); // Select all pages
+      const controls = document.querySelector('.controls');
+
+      // Hide controls
+      if (controls) controls.style.display = 'none';
+      if (typeof toggleEdit === 'function' && document.body.classList.contains('edit-mode')) {
+        toggleEdit(); // Turn off edit mode if on
+      }
+
+      try {
+        for (let i = 0; i < pages.length; i++) {
+          const page = pages[i];
+
+          // Add new page if not the first one
+          if (i > 0) pdf.addPage();
+
+          // Temporary fix for mobile: Force desktop width
+          const originalWidth = page.style.width;
+          const originalMinWidth = page.style.minWidth;
+          page.style.width = '794px';
+          page.style.minWidth = '794px';
+
+          // Increased scale for better clarity (Bar graph/Pie chart/Logo)
+          // Scale 2.5 + JPEG 0.7 should provide good quality while keeping size < 1MB
+          // windowWidth: 1200 forces desktop media queries
+          const canvas = await html2canvas(page, { scale: 2.5, useCORS: true, windowWidth: 1200 });
+
+          // Restore original styles
+          page.style.width = originalWidth;
+          page.style.minWidth = originalMinWidth;
+
+          const imgWidth = 210;
+          const imgHeight = canvas.height * imgWidth / canvas.width;
+
+          // Use JPEG compression (0.7 quality)
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.7), 'JPEG', 0, 0, imgWidth, imgHeight);
+        }
+
+        // Generate Filename: [Sitename]_Overall_Report_[Date].pdf
+        let fileName = 'Site_Overall_Report.pdf';
+        if (typeof reportData !== 'undefined') {
+          const site = (reportData.siteName || 'Site').replace(/\s+/g, '_');
+          const date = reportData.coverDate || 'Report';
+          fileName = `${site}_Overall_Report_${date}.pdf`;
+        }
+
+        pdf.save(fileName);
+      } catch (err) {
+        console.error("PDF Error:", err);
+        alert("Error generating PDF.");
+      } finally {
+        if (controls) controls.style.display = 'flex';
+      }
+    }
+  </script>
+</body>
+
+</html>

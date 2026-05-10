@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Smart Parking & Alert System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated background circles */
+        body::before,
+        body::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        body::before {
+            width: 400px;
+            height: 400px;
+            background: #3b82f6;
+            top: -100px;
+            right: -100px;
+        }
+
+        body::after {
+            width: 350px;
+            height: 350px;
+            background: #6366f1;
+            bottom: -80px;
+            left: -80px;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(30px, -30px) scale(1.1);
+            }
+        }
+
+        .login-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            width: 100%;
+            max-width: 460px;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+            padding: 48px 40px;
+            width: 100%;
+            text-align: center;
+            animation: cardSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes cardSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .top-logo {
+            position: fixed;
+            top: 24px;
+            left: 28px;
+            z-index: 100;
+            animation: logoFadeIn 0.6s ease-out;
+        }
+
+        .top-logo img {
+            width: 180px;
+            height: auto;
+        }
+
+        @keyframes logoFadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        h1 {
+            font-size: 26px;
+            color: #ffffff;
+            margin-bottom: 6px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            margin-bottom: 32px;
+            font-weight: 400;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 22px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 8px;
+            margin-left: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            opacity: 0.5;
+            color: white;
+            /* Ensure visibility */
+        }
+
+        select {
+            width: 100%;
+            padding: 14px 16px 14px 44px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.06);
+            font-size: 15px;
+            color: #fff;
+            transition: all 0.3s ease;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+            appearance: none;
+            /* remove default arrow */
+        }
+
+        select option {
+            background: #1e293b;
+            color: white;
+        }
+
+        select:focus {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.08);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px 14px 44px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.06);
+            font-size: 15px;
+            color: #fff;
+            transition: all 0.3s ease;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        input:focus {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.08);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 8px;
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-login::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-login:hover::before {
+            left: 100%;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.45);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-msg {
+            color: #f87171;
+            font-size: 13px;
+            margin-top: 16px;
+            display: none;
+            font-weight: 500;
+            background: rgba(248, 113, 113, 0.1);
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(248, 113, 113, 0.2);
+        }
+
+        .loader {
+            display: none;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            border-top: 3px solid #fff;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Report Type Switcher */
+        .report-switch-wrapper {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 4px;
+            display: flex;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .report-switch-option {
+            flex: 1;
+            padding: 10px 0;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+            z-index: 2;
+            transition: color 0.3s ease;
+        }
+
+        .report-switch-option.active {
+            color: #fff;
+        }
+
+        .report-switch-slider {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 4px;
+            width: calc(50% - 4px);
+            background: rgba(59, 130, 246, 0.8);
+            border-radius: 8px;
+            z-index: 1;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        input[type="radio"] {
+            display: none;
+        }
+
+        #reportWeekly:checked~.report-switch-slider {
+            transform: translateX(100%);
+        }
+
+        .footer-text {
+            margin-top: 28px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Mobile View Optimization */
+        @media (max-width: 640px) {
+            body {
+                flex-direction: column;
+                padding: 16px;
+            }
+
+            .top-logo {
+                position: relative;
+                top: 0;
+                left: 0;
+                margin-bottom: 24px;
+                text-align: center;
+                animation: logoFadeInDown 0.6s ease-out;
+            }
+
+            .top-logo img {
+                width: 140px;
+            }
+
+            .login-wrapper {
+                padding: 0;
+            }
+
+            .login-card {
+                padding: 36px 24px;
+                border-radius: 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .subtitle {
+                font-size: 13px;
+                margin-bottom: 24px;
+            }
+
+            .report-switch-wrapper {
+                margin-bottom: 20px;
+                padding: 3px;
+            }
+
+            .report-switch-option {
+                font-size: 12px;
+                padding: 8px 0;
+            }
+
+            input, select {
+                padding: 12px 14px 12px 40px;
+                font-size: 14px;
+            }
+
+            .input-icon {
+                font-size: 16px;
+                left: 14px;
+            }
+
+            .btn-login {
+                padding: 14px;
+                font-size: 15px;
+            }
+
+            label {
+                font-size: 11px;
+            }
+
+            body::before {
+                width: 250px;
+                height: 250px;
+                top: -50px;
+                right: -50px;
+            }
+
+            body::after {
+                width: 200px;
+                height: 200px;
+                bottom: -50px;
+                left: -50px;
+            }
+        }
+
+        @keyframes logoFadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Top-left Logo -->
+    <div class="top-logo">
+        <img src="interlockk_logo.png" alt="Interlock Security"
+            onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=\'font-size:22px; font-weight:700; color:#3b82f6; letter-spacing:1px;\'>INTERLOCK</div><div style=\'font-size:10px; color:rgba(255,255,255,0.4); letter-spacing:2px;\'>SECURITY SERVICES</div>';">
+    </div>
+
+    <div class="login-wrapper">
+        <div class="login-card">
+            <h1>Welcome Back</h1>
+            <p class="subtitle">Sign in to the Parking & Alert System</p>
+
+            <form id="loginForm">
+
+                <div class="report-switch-wrapper">
+                    <label class="report-switch-option active" id="labelDaily" for="reportDaily">Daily Report</label>
+                    <label class="report-switch-option" id="labelWeekly" for="reportWeekly">Weekly Report</label>
+                    <input type="radio" name="reportType" id="reportDaily" value="daily" checked>
+                    <input type="radio" name="reportType" id="reportWeekly" value="weekly">
+                    <div class="report-switch-slider"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Email/Username</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user input-icon"></i>
+                        <input type="text" id="username" placeholder="Username" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input type="password" id="password" placeholder="Enter your password" required>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-login" id="loginBtn">
+                    <span id="btnText">Sign In</span>
+                    <div class="loader" id="btnLoader"></div>
+                </button>
+
+                <div id="errorMsg" class="error-msg">Invalid credentials. Please try again.</div>
+            </form>
+
+            <div class="footer-text">Powered by Interlock Security</div>
+        </div>
+    </div>
+
+    <!-- Need db.js to clear session on load -->
+    <script src="db.js"></script>
+
+    <script>
+        // If a user is already logged in, instantly bounce them back to their dashboard
+        // The ONLY way to see this login page is if they used the logout button to clear their session.
+        if (sessionStorage.getItem('user_name') && sessionStorage.getItem('user_pass')) {
+            const currentReportType = sessionStorage.getItem('report_type');
+            if (currentReportType === 'weekly') {
+                window.location.replace('weeklyReport.html');
+            } else if (currentReportType === 'daily') {
+                window.location.replace('select site.html');
+            }
+        }
+
+        document.getElementById('loginBtn').addEventListener('click', async () => {
+
+            // Site is hardcoded since the selector was removed
+            const site = 'cairnhillplaza';
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('errorMsg');
+            const btnText = document.getElementById('btnText');
+            const btnLoader = document.getElementById('btnLoader');
+            const loginBtn = document.getElementById('loginBtn');
+            const reportType = document.querySelector('input[name="reportType"]:checked').value;
+
+            // UI State: Loading
+            errorMsg.style.display = 'none';
+            btnText.style.display = 'none';
+            btnLoader.style.display = 'block';
+            loginBtn.disabled = true;
+
+            const possibleSites = [
+                'cairnhillplaza', 'ferrariapark', 'sgparking', 'demo', 'test',
+                'yishunsapphire', 'waterview', 'spottiswoode', 'minton', 'lakeshore',
+                'novenasuites', 'ecosanctuary', 'theterrace', 'riverbay'
+            ];
+            let validSite = null;
+            let authToken = null;
+            let lastError = "Invalid credentials. Please try again.";
+
+
+            for (const testSite of possibleSites) {
+                try {
+                    const response = await fetch(`https://${testSite}.api.biomex.app/login`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                        body: JSON.stringify({ user_name: username, password: password })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok && data.status) {
+                        validSite = testSite;
+                        authToken = data.data.auth_token;
+                        break;
+                    }
+                } catch (err) {
+                    console.log(`Failed to reach ${testSite}:`, err);
+                    lastError = "Network error while verifying credentials.";
+                }
+            }
+
+            if (!validSite) {
+                errorMsg.textContent = lastError;
+                errorMsg.style.display = 'block';
+                btnText.style.display = 'block';
+                btnLoader.style.display = 'none';
+                loginBtn.disabled = false;
+                return;
+            }
+
+            // Success: Store credentials securely for use in the report dashboards
+            document.cookie = `auth_token=${authToken}; path=/; max-age=86400; SameSite=Strict`;
+            localStorage.setItem('selectedSite', validSite);
+            sessionStorage.setItem('user_name', username);
+            sessionStorage.setItem('user_pass', password);
+            sessionStorage.setItem('report_type', reportType);
+            localStorage.removeItem("isLoggedIn");
+
+            // Redirect to appropriately selected report page
+            if (reportType === 'weekly') {
+                window.location.replace('weeklyReport.html');
+            } else {
+                window.location.replace('select site.html');
+            }
+        });
+
+        // Initialize clearing of data (simulating old load script behavior)
+        window.onload = async () => {
+            // REMOVED: Aggressive redirect to select site.html which prevented switching report types
+            
+            try {
+                // Only clear session and DB if the user is NOT already logged in
+                // This allows 'switching' between report types without losing the session
+                if (!sessionStorage.getItem('user_name')) {
+                    if (window.dbapi) {
+                        await window.dbapi.clear();
+                        console.log("IndexedDB cleared.");
+                    }
+                    sessionStorage.clear();
+                    document.cookie = "auth_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
+                    localStorage.removeItem("isLoggedIn");
+                    localStorage.removeItem("currentUser");
+                }
+            } catch (error) {
+                console.error("Error clearing DB:", error);
+            }
+
+            const getCookie = (name) => {
+                const value = `; ${document.cookie}`;
+                const parts = value.split(`; ${name}=`);
+                if (parts.length === 2) return parts.pop().split(';').shift();
+                return null;
+            };
+
+            // Switch UI interactions
+            const rbDaily = document.getElementById('reportDaily');
+            const rbWeekly = document.getElementById('reportWeekly');
+            const labelDaily = document.getElementById('labelDaily');
+            const labelWeekly = document.getElementById('labelWeekly');
+
+            rbDaily.addEventListener('change', () => {
+                if (rbDaily.checked) {
+                    labelDaily.classList.add('active');
+                    labelWeekly.classList.remove('active');
+                }
+            });
+
+            rbWeekly.addEventListener('change', () => {
+                if (rbWeekly.checked) {
+                    labelWeekly.classList.add('active');
+                    labelDaily.classList.remove('active');
+                }
+            });
+
+            // Handle Enter key for login
+            document.getElementById('password').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    document.getElementById('loginBtn').click();
+                }
+            });
+            document.getElementById('username').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    document.getElementById('loginBtn').click();
+                }
+            });
+        };
+    </script>
+</body>
+
+</html>

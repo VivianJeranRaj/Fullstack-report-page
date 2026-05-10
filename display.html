@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Display - Site Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <!-- Flatpickr CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="display.css?v=1.11" />
+</head>
+
+<body>
+  <div class="display-container">
+    <!-- Hamburger Menu Button -->
+    <button class="hamburger-btn" onclick="toggleSidebar()">
+      <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">
+          <i class="fas fa-chart-bar"></i> Data Sections
+        </div>
+        <div class="sidebar-subtitle">Select a section to view</div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav id="sidebarNav"></nav>
+
+      <!-- Back to Dashboard Button -->
+      <button class="back-button" onclick="goBack()">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </button>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="content-area">
+      <!-- Content Header -->
+      <div class="content-header">
+        <h1 class="content-title" id="pageTitle">Site Overview</h1>
+        <div class="content-info">
+          <div>
+            <i class="fas fa-building"></i> Site:
+            <span id="siteName">N/A</span>
+          </div>
+          <div>
+            <i class="fas fa-calendar-alt"></i> From:
+            <span id="fromDate">N/A</span>
+          </div>
+          <div>
+            <i class="fas fa-calendar-check"></i> To:
+            <span id="toDate">N/A</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Tables Section -->
+      <section class="tables-section">
+        <!-- Visitor Table -->
+        <div id="visitorTable" class="table-container hidden">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fas fa-users"></i> Visitor Details
+              <span class="record-count" id="visitorCount"></span>
+            </div>
+            <div class="table-header-actions">
+              <button class="filter-btn" onclick="openFilterModal('visitors')">
+                <i class="fas fa-filter"></i> Filter
+              </button>
+              <input type="text" id="visitorsSearch" class="search-input" placeholder="Search visitors..."
+                oninput="handleSearch('visitors', this.value)" />
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th><i class="fas fa-hashtag"></i> S.No</th>
+                  <th><i class="fas fa-user"></i> Name</th>
+                  <th><i class="fas fa-car"></i> Mode</th>
+                  <th><i class="fas fa-id-card"></i> License</th>
+                  <th><i class="fas fa-phone"></i> Phone</th>
+                  <th><i class="fas fa-sign-in-alt"></i> IN Time</th>
+                  <th><i class="fas fa-sign-out-alt"></i> OUT Time</th>
+                </tr>
+              </thead>
+              <tbody id="visitorTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="visitorsPagination"></div>
+        </div>
+
+        <!-- Contractor Table -->
+        <div id="contractorTable" class="table-container hidden">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fas fa-hard-hat"></i> Contractor Details
+              <span class="record-count" id="contractorCount"></span>
+            </div>
+            <div class="table-header-actions">
+              <button class="filter-btn" onclick="openFilterModal('contractors')">
+                <i class="fas fa-filter"></i> Filter
+              </button>
+              <input type="text" id="contractorsSearch" class="search-input" placeholder="Search contractors..."
+                oninput="handleSearch('contractors', this.value)" />
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th><i class="fas fa-hashtag"></i> S.No</th>
+                  <th><i class="fas fa-user"></i> Name</th>
+                  <th><i class="fas fa-car"></i> Mode</th>
+                  <th><i class="fas fa-id-card"></i> License</th>
+                  <th><i class="fas fa-phone"></i> Phone</th>
+                  <th><i class="fas fa-fingerprint"></i> FIN</th>
+                  <th><i class="fas fa-sign-in-alt"></i> IN Time</th>
+                  <th><i class="fas fa-sign-out-alt"></i> OUT Time</th>
+                </tr>
+              </thead>
+              <tbody id="contractorTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="contractorsPagination"></div>
+        </div>
+
+        <!-- Delivery Table -->
+        <div id="deliveryTable" class="table-container hidden">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fas fa-box"></i> Delivery Details
+              <span class="record-count" id="deliveryCount"></span>
+            </div>
+            <div class="table-header-actions">
+              <button class="filter-btn" onclick="openFilterModal('deliveries')">
+                <i class="fas fa-filter"></i> Filter
+              </button>
+              <input type="text" id="deliveriesSearch" class="search-input" placeholder="Search deliveries..."
+                oninput="handleSearch('deliveries', this.value)" />
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th><i class="fas fa-hashtag"></i> S.No</th>
+                  <th><i class="fas fa-building"></i> Block</th>
+                  <th><i class="fas fa-car"></i> Mode</th>
+                  <th><i class="fas fa-id-card"></i> License</th>
+                  <th><i class="fas fa-phone"></i> Phone</th>
+                  <th><i class="fas fa-tag"></i> Type</th>
+                  <th><i class="fas fa-sign-in-alt"></i> IN Time</th>
+                  <th><i class="fas fa-sign-out-alt"></i> OUT Time</th>
+                </tr>
+              </thead>
+              <tbody id="deliveryTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="deliveriesPagination"></div>
+        </div>
+
+        <!-- Pickup and drop Table -->
+        <div id="pickupdropTable" class="table-container hidden">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fas fa-box"></i> Pickup and Drop Details
+              <span class="record-count" id="pickupDropCount"></span>
+            </div>
+            <div class="table-header-actions">
+              <button class="filter-btn" onclick="openFilterModal('pickupdrops')">
+                <i class="fas fa-filter"></i> Filter
+              </button>
+              <input type="text" id="pickupdropsSearch" class="search-input" placeholder="Search pickups..."
+                oninput="handleSearch('pickupdrops', this.value)" />
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th><i class="fas fa-hashtag"></i> S.No</th>
+                  <th><i class="fas fa-building"></i> Block</th>
+                  <th><i class="fas fa-car"></i> Mode</th>
+                  <th><i class="fas fa-id-card"></i> License</th>
+                  <th><i class="fas fa-phone"></i> Phone</th>
+                  <th><i class="fas fa-tag"></i> Type</th>
+                  <th><i class="fas fa-sign-in-alt"></i> IN Time</th>
+                  <th><i class="fas fa-sign-out-alt"></i> OUT Time</th>
+                </tr>
+              </thead>
+              <tbody id="pickupdropTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="pickupdropsPagination"></div>
+        </div>
+
+        <!-- Resident Lane Table -->
+        <div id="resLaneTable" class="table-container hidden">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fas fa-home"></i> Resident Lane Entries
+              <span class="record-count" id="resLaneCount"></span>
+            </div>
+            <div class="table-header-actions">
+              <button class="filter-btn" onclick="openFilterModal('resLane')">
+                <i class="fas fa-filter"></i> Filter
+              </button>
+              <input type="text" id="resLaneSearch" class="search-input" placeholder="Search entries..."
+                oninput="handleSearch('resLane', this.value)" />
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th><i class="fas fa-id-card"></i> License Plate</th>
+                  <th><i class="fas fa-user"></i> Resident Name</th>
+                  <th><i class="fas fa-camera"></i> Entry Lane Image</th>
+                  <th><i class="fas fa-sign-in-alt"></i> Entry Time</th>
+                  <th><i class="fas fa-sign-out-alt"></i> Exit Time</th>
+                </tr>
+              </thead>
+              <tbody id="resLaneTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="resLanePagination"></div>
+        </div>
+
+        <!-- Resident Lane Without Entry -->
+        <div id="resLaneWteTable" class="table-container hidden">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fas fa-exclamation-triangle"></i> Resident Lane (No
+              Entry)
+              <span class="record-count" id="resLaneWteCount"></span>
+            </div>
+            <div class="table-header-actions">
+              <button class="filter-btn" onclick="openFilterModal('resLaneWte')">
+                <i class="fas fa-filter"></i> Filter
+              </button>
+              <input type="text" id="resLaneWteSearch" class="search-input" placeholder="Search entries..."
+                oninput="handleSearch('resLaneWte', this.value)" />
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th><i class="fas fa-id-card"></i> License Plate</th>
+                  <th><i class="fas fa-camera"></i> Entry Lane Image</th>
+                  <th><i class="fas fa-sign-in-alt"></i> Entry Time</th>
+                  <th><i class="fas fa-sign-out-alt"></i> Exit Time</th>
+                </tr>
+              </thead>
+              <tbody id="resLaneWteTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="resLaneWtePagination"></div>
+        </div>
+
+        <!-- Visitor Lane With Entry -->
+        <div id="visLaneWTable" class="table-container hidden">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fas fa-user-check"></i> Visitor Lane (With Entry)
+              <span class="record-count" id="visLaneWCount"></span>
+            </div>
+            <div class="table-header-actions">
+              <button class="filter-btn" onclick="openFilterModal('visLaneW')">
+                <i class="fas fa-filter"></i> Filter
+              </button>
+              <input type="text" id="visLaneWSearch" class="search-input" placeholder="Search entries..."
+                oninput="handleSearch('visLaneW', this.value)" />
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th><i class="fas fa-id-card"></i> License Plate</th>
+                  <th><i class="fas fa-user"></i> Visitor Name</th>
+                  <th><i class="fas fa-camera"></i> Camera</th>
+                  <th><i class="fas fa-clock"></i> Entry Time</th>
+                  <th><i class="fas fa-info-circle"></i> Status</th>
+                </tr>
+              </thead>
+              <tbody id="visLaneWTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="visLaneWPagination"></div>
+        </div>
+
+        <!-- Visitor Lane Without Entry -->
+        <div id="visLaneWteTable" class="table-container hidden">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fas fa-user-times"></i> Visitor Lane (No Entry)
+              <span class="record-count" id="visLaneWteCount"></span>
+            </div>
+            <div class="table-header-actions">
+              <button class="filter-btn" onclick="openFilterModal('visLaneWte')">
+                <i class="fas fa-filter"></i> Filter
+              </button>
+              <input type="text" id="visLaneWteSearch" class="search-input" placeholder="Search entries..."
+                oninput="handleSearch('visLaneWte', this.value)" />
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th><i class="fas fa-id-card"></i> License Plate</th>
+                  <th><i class="fas fa-camera"></i> Camera</th>
+                  <th><i class="fas fa-clock"></i> Entry Time</th>
+                  <th><i class="fas fa-info-circle"></i> Status</th>
+                </tr>
+              </thead>
+              <tbody id="visLaneWteTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="visLaneWtePagination"></div>
+        </div>
+
+        <!-- People Occupant Alerts -->
+        <div id="peopleOccupantTable" class="table-container hidden">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fas fa-exclamation-circle"></i> People Occupant Alerts
+              <span class="record-count" id="peopleOccupantCount"></span>
+            </div>
+            <div class="table-header-actions">
+              <button class="filter-btn" onclick="openFilterModal('peopleOccupant')">
+                <i class="fas fa-filter"></i> Filter
+              </button>
+              <input type="text" id="peopleOccupantSearch" class="search-input" placeholder="Search alerts..."
+                oninput="handleSearch('peopleOccupant', this.value)" />
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th><i class="fas fa-clock"></i> Triggered At</th>
+                  <th><i class="fas fa-info-circle"></i> Details</th>
+                  <th><i class="fas fa-flag"></i> Status</th>
+                  <th><i class="fas fa-comment"></i> Remarks</th>
+                </tr>
+              </thead>
+              <tbody id="peopleOccupantTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="peopleOccupantPagination"></div>
+        </div>
+
+        <!-- Unauthorized Parking -->
+        <div id="unauthorizedParkingTable" class="table-container hidden">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fas fa-ban"></i> Unauthorized Parking
+              <span class="record-count" id="unauthorizedParkingCount"></span>
+            </div>
+            <div class="table-header-actions">
+              <button class="filter-btn" onclick="openFilterModal('unauthorizedParking')">
+                <i class="fas fa-filter"></i> Filter
+              </button>
+              <input type="text" id="unauthorizedParkingSearch" class="search-input" placeholder="Search alerts..."
+                oninput="handleSearch('unauthorizedParking', this.value)" />
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th><i class="fas fa-clock"></i> Triggered At</th>
+                  <th><i class="fas fa-info-circle"></i> Details</th>
+                  <th><i class="fas fa-flag"></i> Status</th>
+                  <th><i class="fas fa-comment"></i> Remarks</th>
+                </tr>
+              </thead>
+              <tbody id="unauthorizedParkingTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="unauthorizedParkingPagination"></div>
+        </div>
+
+        <!-- Contractor Overstay Table -->
+        <div id="contractorOverstayTable" class="table-container hidden">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fas fa-hard-hat"></i> Contractor Overstay Details
+              <span class="record-count" id="contractorOverstayCount"></span>
+            </div>
+            <div class="table-header-actions">
+              <button class="filter-btn" onclick="openFilterModal('contractorOverstay')">
+                <i class="fas fa-filter"></i> Filter
+              </button>
+              <input type="text" id="contractorOverstaySearch" class="search-input" placeholder="Search overstays..."
+                oninput="handleSearch('contractorOverstay', this.value)" />
+              <button onclick="exportToCSV(this)" class="filter-btn" value="contractor_overstay">
+                <i class="fas fa-download"></i>Export
+              </button>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th><i class="fas fa-clock"></i> Triggered At</th>
+                  <th><i class="fas fa-tag"></i> Alert Type</th>
+                  <th><i class="fas fa-info-circle"></i> Details</th>
+                  <th><i class="fas fa-flag"></i> Status</th>
+                  <th><i class="fas fa-comment"></i> Remarks</th>
+                  <th><i class="fas fa-hourglass-half"></i> Overstay</th>
+                </tr>
+              </thead>
+              <tbody id="contractorOverstayTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="contractorOverstayPagination"></div>
+        </div>
+
+        <!-- Visitor Overstay Table -->
+        <div id="visitorOverstayTable" class="table-container hidden">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fas fa-users"></i> Visitor Overstay Details
+              <span class="record-count" id="visitorOverstayCount"></span>
+            </div>
+            <div class="table-header-actions">
+              <button class="filter-btn" onclick="openFilterModal('visitorOverstay')">
+                <i class="fas fa-filter"></i> Filter
+              </button>
+              <input type="text" id="visitorOverstaySearch" class="search-input" placeholder="Search overstays..."
+                oninput="handleSearch('visitorOverstay', this.value)" />
+              <button onclick="exportToCSV(this)" class="filter-btn" value="visitor_overstay">
+                <i class="fas fa-download"></i>Export
+              </button>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th><i class="fas fa-clock"></i> Triggered At</th>
+                  <th><i class="fas fa-tag"></i> Alert Type</th>
+                  <th><i class="fas fa-info-circle"></i> Details</th>
+                  <th><i class="fas fa-flag"></i> Status</th>
+                  <th><i class="fas fa-comment"></i> Remarks</th>
+                  <th><i class="fas fa-hourglass-half"></i> Overstay</th>
+                </tr>
+              </thead>
+              <tbody id="visitorOverstayTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="visitorOverstayPagination"></div>
+        </div>
+
+        <!-- Delivery Overstay Table -->
+        <div id="deliveryOverstayTable" class="table-container hidden">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fas fa-box"></i> Delivery Overstay Details
+              <span class="record-count" id="deliveryOverstayCount"></span>
+            </div>
+            <div class="table-header-actions">
+              <button class="filter-btn" onclick="openFilterModal('deliveryOverstay')">
+                <i class="fas fa-filter"></i> Filter
+              </button>
+              <input type="text" id="deliveryOverstaySearch" class="search-input" placeholder="Search overstays..."
+                oninput="handleSearch('deliveryOverstay', this.value)" />
+
+              <button onclick="exportToCSV(this)" class="filter-btn" value="delivery_overstay">
+                <i class="fas fa-download"></i>Export
+              </button>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th><i class="fas fa-clock"></i> Triggered At</th>
+                  <th><i class="fas fa-tag"></i> Alert Type</th>
+                  <th><i class="fas fa-info-circle"></i> Details</th>
+                  <th><i class="fas fa-flag"></i> Status</th>
+                  <th><i class="fas fa-comment"></i> Remarks</th>
+                  <th><i class="fas fa-hourglass-half"></i> Overstay</th>
+                </tr>
+              </thead>
+              <tbody id="deliveryOverstayTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="deliveryOverstayPagination"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Filter Modal -->
+  <div id="filterModal" class="modal hidden">
+    <div class="modal-overlay" onclick="closeFilterModal()"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">
+          <i class="fas fa-filter"></i> Filter Values
+        </h2>
+        <button class="modal-close" onclick="closeFilterModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <!-- Date Range Filter -->
+        <div class="filter-group">
+          <label class="filter-label">
+            <i class="fas fa-calendar"></i> Date Range:
+          </label>
+          <div class="date-range-inputs">
+            <input type="text" id="filterStartDate" class="filter-input" placeholder="Start date" readonly />
+            <span class="date-separator">~</span>
+            <input type="text" id="filterEndDate" class="filter-input" placeholder="End date" readonly />
+          </div>
+        </div>
+
+        <!-- Status Filter -->
+        <div class="filter-group hidden" id="statusFilterGroup">
+          <label class="filter-label">
+            <i class="fas fa-flag"></i> Status:
+          </label>
+          <div class="checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" value="Raised" class="status-checkbox" />
+              <span>Raised</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" value="Resolved" class="status-checkbox" />
+              <span>Resolved</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" value="Pending" class="status-checkbox" />
+              <span>Pending</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Alert Types Filter -->
+        <div class="filter-group hidden" id="alertTypesFilterGroup">
+          <label class="filter-label">
+            <i class="fas fa-bell"></i> Alert Types:
+          </label>
+          <select id="filterAlertTypes" class="filter-select">
+            <option value="">All Types</option>
+          </select>
+        </div>
+
+        <!-- Overstay Filter -->
+        <div class="filter-group hidden" id="overstayFilterGroup">
+          <label class="filter-label">
+            <i class="fas fa-hourglass-end"></i> Is Overstay:
+          </label>
+          <select id="filterIsOverstay" class="filter-select">
+            <option value="">All</option>
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+          </select>
+        </div>
+
+        <!-- Mode Filter -->
+        <div class="filter-group hidden" id="modeFilterGroup">
+          <label class="filter-label">
+            <i class="fas fa-car"></i> Mode of Entry:
+          </label>
+          <select id="filterMode" class="filter-select">
+            <option value="">All Modes</option>
+            <option value="car">Car</option>
+            <option value="Motor_bike">Bike</option>
+            <option value="Walkin">Walk</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-reset" onclick="resetFilters()">
+          <i class="fas fa-redo"></i> Reset
+        </button>
+        <button class="btn-apply" onclick="applyFilters()">
+          <i class="fas fa-check"></i> Apply
+        </button>
+      </div>
+    </div>
+
+  <!-- Loading Spinner -->
+  <div id="pageLoader" class="page-loader" style="display: none;">
+    <div class="loader-visual">
+      <div class="loader-circle"></div>
+      <div class="loader-circle"></div>
+      <div class="loader-circle"></div>
+      <div class="loader-icon">
+        <i class="fas fa-shield-halved"></i>
+      </div>
+    </div>
+    <div class="loader-text-container">
+      <div class="loader-title">Loading Details</div>
+      <div class="loader-sub">Preparing data views...</div>
+    </div>
+  </div>
+
+  <!-- Flatpickr JS -->
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <!-- Scripts -->
+  <script src="db.js"></script>
+  <script src="display.js?v=1.1"></script>
+</body>
+
+</html>

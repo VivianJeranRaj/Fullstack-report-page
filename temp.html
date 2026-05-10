@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Parking Report</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #fff;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            padding: 10px 20px;
+        }
+
+        .top-border {
+            height: 10px;
+            background-color: #3b3a7e;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .header-logo {
+            margin-bottom: 40px;
+            padding-left: 20px;
+        }
+
+        .header-logo img {
+            height: 80px;
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 15px;
+            padding: 0 20px;
+        }
+
+        .site-title {
+            color: #2b4cc0;
+            font-size: 32px;
+            margin: 0;
+            font-weight: normal;
+        }
+
+        .report-info {
+            text-align: right;
+        }
+
+        .report-info-title {
+            font-size: 24px;
+            margin: 0;
+            font-weight: normal;
+            color: #111;
+        }
+
+        .report-date {
+            color: #888;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .divider-line {
+            border: none;
+            border-top: 1px solid #ddd;
+            margin: 0 20px 30px 20px;
+            height: 1px;
+            background: transparent;
+        }
+
+        .sub-main-title {
+            text-align: center;
+            color: #2b4cc0;
+            font-size: 26px;
+            margin-bottom: 30px;
+            font-weight: normal;
+        }
+
+        .section {
+            background: #fff;
+            margin-bottom: 20px;
+            padding: 0 20px;
+        }
+
+        .vehicles-metrics {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 15px;
+            margin-bottom: 30px;
+        }
+
+        .metric-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .metric-divider {
+            width: 1px;
+            height: 70px;
+            background-color: #fca311;
+        }
+
+        .metric-item h2 {
+            margin: 0;
+            font-size: 36px;
+            color: #111;
+        }
+
+        .metric-item p {
+            margin: 8px 0 0 0;
+            color: #888;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: -0.5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #f1f1f1;
+        }
+
+        .graph-title {
+            color: #d32f2f;
+            border-left: 3px solid #d32f2f;
+            padding-left: 10px;
+            font-size: 20px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .graph-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            gap: 15px;
+        }
+
+        .chart-box {
+            flex: 1;
+            min-width: 0;
+            position: relative;
+            height: 250px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chart-box canvas {
+            max-width: 100%;
+        }
+
+        /* --- Page 2 Styles (Alert Report) --- */
+        .page-break {
+            page-break-before: always;
+        }
+
+        h1.alert-main-title {
+            color: #2f55b5;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .alert-section-title {
+            text-align: left;
+            margin: 0 0 20px 0;
+            font-weight: bold;
+            color: red;
+            border-left: 3px solid red;
+            padding-left: 10px;
+            font-size: 24px;
+        }
+
+        .summary-container {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-bottom: 40px;
+        }
+
+        .summary-box {
+            text-align: center;
+            flex: 1;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        .summary-box h2 {
+            font-size: 42px;
+            margin: 0;
+        }
+
+        .summary-box p {
+            margin: 5px 0 0 0;
+            font-size: 18px;
+            color: #666;
+        }
+
+        #alertTable {
+            width: 100%;
+            margin: auto;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        #alertTable th {
+            background: #8f8f8f;
+            color: white;
+            padding: 10px;
+        }
+
+        #alertTable td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            position: relative;
+            text-align: center;
+        }
+
+        #alertTable tbody tr:nth-child(even) {
+            background: #f4f4f4;
+        }
+
+        #alertTable tbody tr:hover {
+            background: #f1f7ff;
+        }
+
+        .open {
+            color: red;
+            font-weight: bold;
+        }
+
+        .closed {
+            color: green;
+            font-weight: bold;
+        }
+
+        button.editBtn {
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        input.count-input {
+            width: 60px;
+            text-align: center;
+        }
+
+        .delete-btn {
+            position: absolute;
+            right: 10px;
+            cursor: pointer;
+            color: red;
+            font-size: 16px;
+            display: none;
+        }
+
+        #alertTable tr:hover .delete-btn {
+            display: inline;
+        }
+
+        /* --- Premium Action Bar --- */
+        .action-bar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-bottom: 2px solid #3b82f6;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            margin-bottom: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .nav-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 20px;
+        }
+
+        .nav-separator {
+            width: 1px;
+            height: 28px;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-right: 4px;
+            white-space: nowrap;
+        }
+
+        .btn,
+        .site-select,
+        .date-input {
+            padding: 7px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            outline: none;
+            height: 36px;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .site-select,
+        .date-input {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            min-width: 130px;
+        }
+
+        .site-select:hover,
+        .date-input:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .site-select:focus,
+        .date-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+            background: rgba(59, 130, 246, 0.08);
+        }
+
+        .site-select option {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+
+        .btn-load {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            font-weight: 600;
+            border: none;
+        }
+
+        .btn-load:hover {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-edit {
+            background: rgba(251, 191, 36, 0.1);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.25);
+        }
+
+        .btn-edit:hover {
+            background: rgba(251, 191, 36, 0.2);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(251, 191, 36, 0.15);
+        }
+
+        .btn-save {
+            background: rgba(74, 222, 128, 0.1);
+            color: #4ade80;
+            border: 1px solid rgba(74, 222, 128, 0.25);
+            display: none;
+        }
+
+        .btn-save:hover {
+            background: rgba(74, 222, 128, 0.2);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(74, 222, 128, 0.15);
+        }
+
+        .btn-download {
+            background: rgba(59, 130, 246, 0.1);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+        }
+
+        .btn-download:hover {
+            background: rgba(59, 130, 246, 0.2);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(59, 130, 246, 0.15);
+        }
+
+        .btn-logout {
+            background: rgba(248, 113, 113, 0.08);
+            color: #f87171;
+            border: 1px solid rgba(248, 113, 113, 0.15);
+            font-size: 12px;
+            padding: 6px 12px;
+            height: 32px;
+        }
+
+        .btn-logout:hover {
+            background: rgba(248, 113, 113, 0.18);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(248, 113, 113, 0.1);
+        }
+
+        #pdf-content,
+        #globalEditBtn,
+        #downloadPdfBtn {
+            display: none !important;
+        }
+
+        .action-bar .btn.show-initially {
+            display: inline-flex;
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Hide elements during PDF export */
+        body.pdf-export-mode .action-bar {
+            display: none !important;
+        }
+
+        body.pdf-export-mode .selection-card-wrapper {
+            display: none !important;
+        }
+
+        body.pdf-export-mode .loading-overlay {
+            display: none !important;
+        }
+
+        body.pdf-export-mode #pdf-content {
+            display: block !important;
+        }
+
+        /* --- Loading Overlay --- */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 28px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .loader-rings {
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+
+        .loader-rings .ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 3px solid transparent;
+        }
+
+        .loader-rings .ring:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            border-top-color: #3b82f6;
+            border-right-color: #3b82f6;
+            animation: spinRing 1.2s linear infinite;
+        }
+
+        .loader-rings .ring:nth-child(2) {
+            width: 60px;
+            height: 60px;
+            top: 10px;
+            left: 10px;
+            border-bottom-color: #8b5cf6;
+            border-left-color: #8b5cf6;
+            animation: spinRing 1.6s linear infinite reverse;
+        }
+
+        .loader-rings .ring:nth-child(3) {
+            width: 40px;
+            height: 40px;
+            top: 20px;
+            left: 20px;
+            border-top-color: #06b6d4;
+            border-right-color: #06b6d4;
+            animation: spinRing 1s linear infinite;
+        }
+
+        .loader-center-dot {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #3b82f6;
+            border-radius: 50%;
+            top: 35px;
+            left: 35px;
+            animation: pulseDot 1.2s ease-in-out infinite;
+            box-shadow: 0 0 16px rgba(59, 130, 246, 0.6);
+        }
+
+        @keyframes spinRing {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulseDot {
+
+            0%,
+            100% {
+                transform: scale(0.8);
+                opacity: 0.6;
+            }
+
+            50% {
+                transform: scale(1.3);
+                opacity: 1;
+            }
+        }
+
+        .loading-info {
+            text-align: center;
+        }
+
+        .loading-text {
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .loading-dots {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .loading-dots span {
+            width: 6px;
+            height: 6px;
+            background: #3b82f6;
+            border-radius: 50%;
+            animation: dotBounce 1.4s ease-in-out infinite;
+        }
+
+        .loading-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .loading-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes dotBounce {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0.4);
+                opacity: 0.3;
+            }
+
+            40% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+        }
+
+        /* --- Initial Selection Card --- */
+        .selection-card-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .selection-card-wrapper::before,
+        .selection-card-wrapper::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+        }
+
+        .selection-card-wrapper::before {
+            width: 350px;
+            height: 350px;
+            background: #3b82f6;
+            top: -80px;
+            right: -80px;
+        }
+
+        .selection-card-wrapper::after {
+            width: 300px;
+            height: 300px;
+            background: #6366f1;
+            bottom: -60px;
+            left: -60px;
+        }
+
+        .selection-card {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px 36px;
+            width: 100%;
+            max-width: 480px;
+            z-index: 10;
+            animation: cardSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes cardSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .selection-card h2 {
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0 0 6px 0;
+            text-align: center;
+        }
+
+        .selection-card .card-subtitle {
+            color: rgba(255, 255, 255, 0.45);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .card-field {
+            margin-bottom: 20px;
+        }
+
+        .card-field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .card-field select,
+        .card-field input[type="date"] {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .card-field select:focus,
+        .card-field input[type="date"]:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .card-field select option {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+
+        .card-date-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .card-date-row .card-field {
+            flex: 1;
+        }
+
+        .card-submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
+            margin-top: 8px;
+        }
+
+        .card-submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.45);
+        }
+
+        .card-submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .card-warning {
+            display: none;
+            color: #f87171;
+            font-size: 13px;
+            font-weight: 500;
+            text-align: center;
+            margin-top: 14px;
+            padding: 10px 14px;
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.2);
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Hide nav bar initially */
+        .action-bar {
+            display: none !important;
+        }
+
+        .action-bar.visible {
+            display: flex !important;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+
+<body>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader-rings">
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="loader-center-dot"></div>
+        </div>
+        <div class="loading-info">
+            <div class="loading-text">Loading Report</div>
+            <div class="loading-dots">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Initial Selection Card -->
+    <div class="selection-card-wrapper" id="selectionCardWrapper">
+        <div class="selection-card">
+            <h2>Generate Report</h2>
+            <p class="card-subtitle">Select a site and date range to generate your report</p>
+
+            <div class="card-field">
+                <label>Site</label>
+                <select id="cardSiteSelector" autocomplete="off">
+                    <option value="" disabled selected>-- Select Site --</option>
+                    <option value="yishunsapphire">Yishun Sapphire</option>
+                    <option value="waterview">Waterview</option>
+                    <option value="spottiswoode">Spottiswoode</option>
+                    <option value="minton">Minton</option>
+                    <option value="lakeshore">Lakeshore</option>
+                    <option value="cairnhillplaza">Cairnhill Plaza</option>
+                    <option value="novenasuites">Novena Suites</option>
+                    <option value="ferrariapark">Ferraria Park</option>
+                    <option value="ecosanctuary">Ecosanctuary</option>
+                    <option value="theterrace">The Terrace</option>
+                    <option value="riverbay">Riverbay</option>
+                </select>
+            </div>
+
+            <div class="card-date-row">
+                <div class="card-field">
+                    <label>From Date</label>
+                    <input type="date" id="cardFromDate" autocomplete="off">
+                </div>
+                <div class="card-field">
+                    <label>To Date</label>
+                    <input type="date" id="cardToDate" autocomplete="off">
+                </div>
+            </div>
+
+            <button class="card-submit-btn" id="cardSubmitBtn">
+                <i class="fa-solid fa-chart-line"></i>&nbsp; Generate Report
+            </button>
+            <div class="card-warning" id="cardWarning"></div>
+        </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="action-bar">
+        <div class="nav-group">
+            <span class="nav-label">Site</span>
+            <select id="siteSelector" class="site-select">
+                <option value="yishunsapphire">Yishun Sapphire</option>
+                <option value="waterview">Waterview</option>
+                <option value="spottiswoode">Spottiswoode</option>
+                <option value="minton">Minton</option>
+                <option value="lakeshore">Lakeshore</option>
+                <option value="cairnhillplaza" selected>Cairnhill Plaza</option>
+                <option value="novenasuites">Novena Suites</option>
+                <option value="ferrariapark">Ferraria Park</option>
+                <option value="ecosanctuary">Ecosanctuary</option>
+                <option value="theterrace">The Terrace</option>
+                <option value="riverbay">Riverbay</option>
+            </select>
+        </div>
+        <div class="nav-separator"></div>
+        <div class="nav-group">
+            <span class="nav-label">Range</span>
+            <input type="date" id="fromDateInput" class="date-input" title="From Date">
+            <span style="color: rgba(255,255,255,0.25); font-size: 12px;">→</span>
+            <input type="date" id="toDateInput" class="date-input" title="To Date">
+            <button id="loadSiteBtn" class="btn btn-load">Submit</button>
+        </div>
+        <div class="nav-separator"></div>
+        <div class="nav-group">
+            <button id="globalEditBtn" class="btn btn-edit"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+            <button id="globalSaveBtn" class="btn btn-save"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+            <button id="downloadPdfBtn" class="btn btn-download"><i class="fa-solid fa-file-arrow-down"></i>
+                PDF</button>
+        </div>
+        <div class="nav-separator"></div>
+        <div class="nav-group">
+            <button id="logoutBtn" class="btn btn-logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+        </div>
+    </div>
+
+    <!-- Main Content Container for PDF -->
+    <div id="pdf-content" style="display: none;">
+        <div class="top-border"></div>
+        <div class="container">
+
+            <div class="header-logo">
+                <img src="./interlock_logo.png" alt="INTERLOCK SECURITY AND INVESTIGATION SERVICES PTE LTD"
+                    onerror="this.onerror=null; this.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; this.alt='INTERLOCK SECURITY AND INVESTIGATION SERVICES PTE LTD'; this.style.fontSize='16px'; this.style.color='#2b4cc0'; this.style.fontWeight='bold'; this.style.fontFamily='Arial';">
+            </div>
+
+            <div class="report-header">
+                <h1 class="site-title">Cairnhill Plaza</h1>
+                <div class="report-info">
+                    <h2 class="report-info-title">Report for Smart Parking &<br>Alert System</h2>
+                    <div class="report-date" id="reportDateRange">14-Feb-2026 to 20-Feb-2026</div>
+                </div>
+            </div>
+
+            <hr class="divider-line">
+
+            <h2 class="sub-main-title">Smart Parking Alert System</h2>
+
+            <!-- Vehicle Summary -->
+            <div class="section">
+                <div class="graph-title">Vehicles In / Out</div>
+                <div class="vehicles-metrics">
+                    <div class="metric-item">
+                        <h2 id="vehiclesIn">--</h2>
+                        <p>Total Vehicles In</p>
+                    </div>
+                    <div class="metric-divider"></div>
+                    <div class="metric-item">
+                        <h2 id="vehiclesOut">--</h2>
+                        <p>Total Vehicles Out</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Type of Vehicles Entry Graph -->
+            <div class="section">
+                <div class="graph-title">Type of Vehicles Entry</div>
+                <div class="graph-container">
+                    <div class="chart-box"
+                        style="flex: 1; display: flex; justify-content: center; align-items: center;">
+                        <div style="width: 100%; max-width: 250px; position: relative;">
+                            <canvas id="entryDonutChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-box" style="flex: 1.5;">
+                        <canvas id="entryLineChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Type of Visitors Graph -->
+            <div class="section">
+                <div class="graph-title">Type of Visitors</div>
+                <div class="graph-container">
+                    <div class="chart-box"
+                        style="flex: 1; display: flex; justify-content: center; align-items: center;">
+                        <div style="width: 100%; max-width: 250px; position: relative;">
+                            <canvas id="visitorDonutChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-box" style="flex: 1.5;">
+                        <canvas id="visitorLineChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======================= -->
+            <!--        PAGE 2           -->
+            <!-- ======================= -->
+            <div class="page-break"></div>
+            <div class="top-border"></div>
+
+            <!-- Repeated Header for Page 2 -->
+            <div class="header-logo">
+                <img src="./interlock_logo.png" alt="INTERLOCK SECURITY AND INVESTIGATION SERVICES PTE LTD"
+                    onerror="this.onerror=null; this.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; this.alt='INTERLOCK SECURITY AND INVESTIGATION SERVICES PTE LTD'; this.style.fontSize='16px'; this.style.color='#2b4cc0'; this.style.fontWeight='bold'; this.style.fontFamily='Arial';">
+            </div>
+
+            <div class="report-header">
+                <h1 class="site-title">Cairnhill Plaza</h1>
+                <div class="report-info">
+                    <h2 class="report-info-title">Report for Smart Parking &<br>Alert System</h2>
+                    <div class="report-date" id="reportDateRangePage2">14-Feb-2026 to 20-Feb-2026</div>
+                </div>
+            </div>
+
+            <hr class="divider-line">
+
+            <h1 class="alert-main-title">Alert Report</h1>
+
+            <!-- Page 2 Content -->
+            <div class="section">
+                <div class="alert-section-title">Smart Alert System</div>
+
+                <div class="summary-container">
+                    <div class="summary-box">
+                        <h2 id="totalAlerts">0</h2>
+                        <p>Total Alerts</p>
+                    </div>
+
+                    <div class="summary-box">
+                        <h2 id="openAlerts">0</h2>
+                        <p>Open Alerts</p>
+                    </div>
+
+                    <div class="summary-box">
+                        <h2 id="closedAlerts">0</h2>
+                        <p>Closed Alerts</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" style="box-shadow: none; background: transparent; padding: 0;">
+                <div class="alert-section-title">Alert By Types</div>
+
+                <table id="alertTable">
+                    <thead>
+                        <tr>
+                            <th>Alert Types</th>
+                            <th>Total Alerts</th>
+                            <th>Open</th>
+                            <th>Closed</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+        </div> <!-- End Container -->
+    </div> <!-- End PDF Content -->
+
+    <script>
+
+        // Check for session
+        const storedToken = localStorage.getItem('auth_token');
+        const storedSite = localStorage.getItem('selectedSite');
+        const storedUser = sessionStorage.getItem('user_name');
+        const storedPass = sessionStorage.getItem('user_pass');
+
+        // Redirect if not logged in or credentials missing
+        if (!storedToken || !storedUser || !storedPass) {
+            window.location.href = 'index.html';
+        }
+
+        // Check if a report was previously loaded in this session
+        const savedReportSite = sessionStorage.getItem('report_site');
+        const savedReportFrom = sessionStorage.getItem('report_from');
+        const savedReportTo = sessionStorage.getItem('report_to');
+        const hasActiveReport = savedReportSite && savedReportFrom && savedReportTo;
+
+        let BASE_URL = `https://${storedSite || 'cairnhillplaza'}.api.biomex.app`;
+        let FROM_TIME = "2026-02-13T16:00:00Z";
+        let TO_TIME = "2026-02-20T15:59:59Z";
+
+        // Global storing of charts to allow re-rendering seamlessly
+        let entryDonutChartInstance = null;
+        let entryLineChartInstance = null;
+        let visitorDonutChartInstance = null;
+        let visitorLineChartInstance = null;
+
+        // LOGIN — authenticates against the current BASE_URL to get a site-specific token
+        async function login() {
+            const userName = sessionStorage.getItem('user_name');
+            const userPass = sessionStorage.getItem('user_pass');
+            if (!userName || !userPass) {
+                window.location.href = 'index.html';
+                throw new Error("No credentials found");
+            }
+
+            const res = await fetch(`${BASE_URL}/login`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    user_name: userName,
+                    password: userPass
+                })
+            });
+
+            const data = await res.json();
+            if (!res.ok || !data.status) {
+                // Credentials invalid — redirect to login
+                window.location.href = 'index.html';
+                throw new Error("Login failed");
+            }
+
+            return data.data.auth_token;
+        }
+
+        // VEHICLE SUMMARY
+        async function fetchVehicleSummary(token) {
+            const url =
+                `${BASE_URL}/api/v1/vehicle_entries/tiles?` +
+                `display[]=vehicles_in&` +
+                `display[]=vehicles_out&` +
+                `display[]=visitor_vehicles_in&` +
+                `display[]=visitor_vehicles_out&` +
+                `display[]=visitors_in&` +
+                `from_time=${FROM_TIME}&` +
+                `to_time=${TO_TIME}&` +
+                `page=1&per_page=150`;
+
+            const res = await fetch(url, {
+                headers: { "Authorization": `JWT ${token}` }
+            });
+
+            if (!res.ok) throw new Error("Vehicle Summary API failed");
+            return await res.json();
+        }
+
+        // TYPE OF ENTRIES
+        async function fetchTypeEntries(token) {
+            const url =
+                `${BASE_URL}/api/v1/vehicle_entries/type_of_entries?` +
+                `from_time=${FROM_TIME}&` +
+                `to_time=${TO_TIME}&` +
+                `page=1&per_page=150&entries_per_day=true`;
+
+            const res = await fetch(url, {
+                headers: { "Authorization": `JWT ${token}` }
+            });
+
+            if (!res.ok) throw new Error("Type Entries API failed");
+            return await res.json();
+        }
+
+        // TYPE OF VISITORS
+        async function fetchTypeVisitors(token) {
+            const url =
+                `${BASE_URL}/api/v1/visits/visitor_types?` +
+                `from_time=${FROM_TIME}&` +
+                `to_time=${TO_TIME}&` +
+                `page=1&per_page=150&visitor_types_per_day=true`;
+
+            const res = await fetch(url, {
+                headers: { "Authorization": `JWT ${token}` }
+            });
+
+            if (!res.ok) throw new Error("Visitor Types API failed");
+            return await res.json();
+        }
+
+        async function loadReport() {
+            try {
+
+                const token = await login();
+
+                // Update Date Range
+                const fromDateStr = new Date(FROM_TIME).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).replace(/ /g, "-");
+                const toDateStr = new Date(TO_TIME).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).replace(/ /g, "-");
+
+                document.getElementById("reportDateRange").textContent = `${fromDateStr} to ${toDateStr}`;
+                document.getElementById("reportDateRangePage2").textContent = `${fromDateStr} to ${toDateStr}`;
+
+                // 1️⃣ Vehicle Summary
+                const summaryData = await fetchVehicleSummary(token);
+                document.getElementById("vehiclesIn").textContent =
+                    summaryData.data.vehicles_in?.count || 0;
+                document.getElementById("vehiclesOut").textContent =
+                    summaryData.data.vehicles_out?.count || 0;
+
+                // 2️⃣ Entries Per Day (Data for Charts)
+                const entriesData = await fetchTypeEntries(token);
+
+                const entryLabels = [];
+                const entryTypesSet = new Set();
+
+                // 1. Gather all dates and possible entry type keys
+                entriesData.data.entries_per_day.forEach(item => {
+                    const dateObj = new Date(item.datetime);
+                    const formattedDate = dateObj.toLocaleDateString("en-GB", { day: "numeric", month: "short" }).replace(" ", "-");
+                    entryLabels.push(formattedDate);
+
+                    Object.keys(item).forEach(key => {
+                        if (key !== "datetime") {
+                            entryTypesSet.add(key);
+                        }
+                    });
+                });
+
+                const entryTypes = Array.from(entryTypesSet);
+
+                // 2. Build datasets dynamically based on found types
+                const lineDatasets = [];
+                const donutLabels = [];
+                const donutData = [];
+                const chartColors = ['#597ceb', '#e85f43', '#f48fb1', '#607d8b', '#4ade80', '#fbbf24', '#c084fc', '#2dd4bf'];
+
+                entryTypes.forEach((type, index) => {
+                    const color = chartColors[index % chartColors.length];
+                    const dataPoints = [];
+                    let typeTotal = 0;
+
+                    entriesData.data.entries_per_day.forEach(item => {
+                        const count = item[type] ?? 0;
+                        dataPoints.push(count);
+                        typeTotal += count;
+                    });
+
+                    lineDatasets.push({
+                        label: type,
+                        data: dataPoints,
+                        borderColor: color,
+                        backgroundColor: color,
+                        borderWidth: 2,
+                        tension: 0,
+                        pointRadius: 0,
+                        pointHoverRadius: 5
+                    });
+
+                    donutLabels.push(type);
+                    donutData.push(typeTotal);
+                });
+
+                // Initialize Charts
+                Chart.register(ChartDataLabels);
+
+                if (entryDonutChartInstance) entryDonutChartInstance.destroy();
+                const donutCtx = document.getElementById('entryDonutChart').getContext('2d');
+                entryDonutChartInstance = new Chart(donutCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: donutLabels,
+                        datasets: [{
+                            data: donutData,
+                            backgroundColor: chartColors.slice(0, donutData.length),
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        devicePixelRatio: 2,
+                        aspectRatio: 1,
+                        cutout: '65%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    pointStyle: 'rect'
+                                }
+                            },
+                            datalabels: {
+                                color: '#ffffff',
+                                font: {
+                                    size: 14
+                                },
+                                formatter: (value, ctx) => {
+                                    let sum = 0;
+                                    let dataArr = ctx.chart.data.datasets[0].data;
+                                    dataArr.map(data => {
+                                        sum += data;
+                                    });
+                                    let percentage = (value * 100 / sum).toFixed(1) + "%";
+                                    return percentage;
+                                },
+                                anchor: 'center',
+                                align: 'center'
+                            }
+                        }
+                    }
+                });
+
+                if (entryLineChartInstance) entryLineChartInstance.destroy();
+                const lineCtx = document.getElementById('entryLineChart').getContext('2d');
+                entryLineChartInstance = new Chart(lineCtx, {
+                    type: 'line',
+                    data: {
+                        labels: entryLabels,
+                        datasets: lineDatasets
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        devicePixelRatio: 2,
+                        layout: {
+                            padding: {
+                                top: 20
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Total Vehicles Count'
+                                },
+                                ticks: {
+                                    stepSize: 50
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    maxRotation: 0,
+                                    minRotation: 0
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    pointStyle: 'rect'
+                                }
+                            },
+                            datalabels: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+
+                // 3️⃣ Visitor Types Per Day (Data for Charts)
+                const visitorData = await fetchTypeVisitors(token);
+
+                const visitorLabels = [];
+                const guestData = [];
+                const contractorData = [];
+                const deliveryData = [];
+                const pickupDropData = [];
+
+                let totalGuest = 0;
+                let totalContractor = 0;
+                let totalDelivery = 0;
+                let totalPickupDrop = 0;
+
+                visitorData.data.visitor_types_per_day.forEach(item => {
+                    const dateObj = new Date(item.datetime);
+                    const formattedDate = dateObj.toLocaleDateString("en-GB", { day: "numeric", month: "short" }).replace(" ", "-");
+                    visitorLabels.push(formattedDate);
+
+                    const guest = item.guest ?? 0;
+                    const contractor = item.contractor ?? 0;
+                    const delivery = item.delivery ?? 0;
+                    const pickupDrop = item["pickup/drop"] ?? 0;
+
+                    guestData.push(guest);
+                    contractorData.push(contractor);
+                    deliveryData.push(delivery);
+                    pickupDropData.push(pickupDrop);
+
+                    totalGuest += guest;
+                    totalContractor += contractor;
+                    totalDelivery += delivery;
+                    totalPickupDrop += pickupDrop;
+                });
+
+                // Initialize Visitor Charts
+                if (visitorDonutChartInstance) visitorDonutChartInstance.destroy();
+                const visitorDonutCtx = document.getElementById('visitorDonutChart').getContext('2d');
+                visitorDonutChartInstance = new Chart(visitorDonutCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['guest', 'contractor', 'delivery', 'pickup/drop'],
+                        datasets: [{
+                            data: [totalGuest, totalContractor, totalDelivery, totalPickupDrop],
+                            backgroundColor: ['#ffcdd2', '#4ade80', '#818cf8', '#334155'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        aspectRatio: 1,
+                        cutout: '65%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    pointStyle: 'rect'
+                                }
+                            },
+                            datalabels: {
+                                color: '#ffffff',
+                                font: {
+                                    size: 14
+                                },
+                                formatter: (value, ctx) => {
+                                    let sum = 0;
+                                    let dataArr = ctx.chart.data.datasets[0].data;
+                                    dataArr.map(data => {
+                                        sum += data;
+                                    });
+                                    if (sum === 0 || value === 0) return null;
+                                    let percentage = (value * 100 / sum).toFixed(1) + "%";
+                                    return percentage;
+                                },
+                                anchor: 'center',
+                                align: 'center'
+                            }
+                        }
+                    }
+                });
+
+                if (visitorLineChartInstance) visitorLineChartInstance.destroy();
+                const visitorLineCtx = document.getElementById('visitorLineChart').getContext('2d');
+                visitorLineChartInstance = new Chart(visitorLineCtx, {
+                    type: 'line',
+                    data: {
+                        labels: visitorLabels,
+                        datasets: [
+                            {
+                                label: 'guest',
+                                data: guestData,
+                                borderColor: '#ffcdd2',
+                                backgroundColor: '#ffcdd2',
+                                borderWidth: 2,
+                                tension: 0,
+                                pointRadius: 0,
+                                pointHoverRadius: 5
+                            },
+                            {
+                                label: 'contractor',
+                                data: contractorData,
+                                borderColor: '#4ade80',
+                                backgroundColor: '#4ade80',
+                                borderWidth: 2,
+                                tension: 0,
+                                pointRadius: 0,
+                                pointHoverRadius: 5
+                            },
+                            {
+                                label: 'delivery',
+                                data: deliveryData,
+                                borderColor: '#818cf8',
+                                backgroundColor: '#818cf8',
+                                borderWidth: 2,
+                                tension: 0,
+                                pointRadius: 0,
+                                pointHoverRadius: 5
+                            },
+                            {
+                                label: 'pickup/drop',
+                                data: pickupDropData,
+                                borderColor: '#334155',
+                                backgroundColor: '#334155',
+                                borderWidth: 2,
+                                tension: 0,
+                                pointRadius: 0,
+                                pointHoverRadius: 5
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        devicePixelRatio: 2,
+                        layout: {
+                            padding: {
+                                top: 20
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Total Visitors Count'
+                                },
+                                ticks: {
+                                    stepSize: 0.5
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    maxRotation: 0,
+                                    minRotation: 0
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    usePointStyle: true,
+                                    pointStyle: 'rect'
+                                }
+                            },
+                            datalabels: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+
+                // 4️⃣ Alert Report Data (Page 2)
+                await loadAlertReport(token);
+
+            } catch (error) {
+                console.error(error);
+                alert(error.message);
+            }
+        }
+
+        // ============================================
+        // ALERT REPORT FUNCTIONS (Moved from api.html)
+        // ============================================
+        async function loadAlertReport(token) {
+            let response = await fetch(`${BASE_URL}/api/v1/alerts?report=true&from_time=${FROM_TIME}&to_time=${TO_TIME}&page=1&per_page=150`, {
+                method: "GET",
+                headers: {
+                    "Authorization": `JWT ${token}`,
+                    "Content-Type": "application/json"
+                }
+            });
+
+            if (!response.ok) throw new Error("Alert Report API failed");
+
+            let data = await response.json();
+            const buckets = data?.aggregation?.alert_type_name?.buckets || [];
+
+            const tableBody = document.querySelector("#alertTable tbody");
+            tableBody.innerHTML = "";
+
+            buckets.forEach(item => {
+                const total = item.doc_count || 0;
+                const open = item.raised?.doc_count || 0;
+                const closed = total - open;
+
+                const row = document.createElement("tr");
+
+                row.innerHTML = `
+            <td>
+                ${item.key}
+                <span class="delete-btn">🗑</span>
+            </td>
+            <td class="total editable-cell">${total}</td>
+            <td class="open editable-cell">${open}</td>
+            <td class="closed">${closed}</td>
+        `;
+
+                tableBody.appendChild(row);
+            });
+
+            // Make table cells updatable
+            attachAlertEvents();
+            updateAlertSummary();
+        }
+
+        // ============================================
+        // GLOBAL EVENT LISTENERS (Edit / Save / Download)
+        // ============================================
+        let isEditMode = false;
+
+        document.getElementById("globalEditBtn").addEventListener("click", function () {
+            isEditMode = true;
+            this.style.display = "none";
+            document.getElementById("globalSaveBtn").style.display = "inline-block";
+
+            // Convert all editable cells to inputs
+            document.querySelectorAll("#alertTable tbody tr").forEach(row => {
+                const totalCell = row.querySelector(".total");
+                const openCell = row.querySelector(".open");
+
+                totalCell.innerHTML = `<input type="number" value="${totalCell.textContent}" class="count-input totalInput">`;
+                openCell.innerHTML = `<input type="number" value="${openCell.textContent}" class="count-input openInput">`;
+
+                const totalInput = row.querySelector(".totalInput");
+                const openInput = row.querySelector(".openInput");
+                const closedCell = row.querySelector(".closed");
+
+                function updateRowClosed() {
+                    const t = parseInt(totalInput.value) || 0;
+                    const o = parseInt(openInput.value) || 0;
+                    closedCell.textContent = t - o;
+                    updateAlertSummary();
+                }
+
+                totalInput.addEventListener("input", updateRowClosed);
+                openInput.addEventListener("input", updateRowClosed);
+            });
+        });
+
+        document.getElementById("globalSaveBtn").addEventListener("click", function () {
+            isEditMode = false;
+            this.style.display = "none";
+            document.getElementById("globalEditBtn").style.setProperty("display", "inline-flex", "important");
+
+            // Convert inputs back to text
+            document.querySelectorAll("#alertTable tbody tr").forEach(row => {
+                const totalInput = row.querySelector(".totalInput");
+                const openInput = row.querySelector(".openInput");
+
+                if (totalInput && openInput) {
+                    const tVal = parseInt(totalInput.value) || 0;
+                    const oVal = parseInt(openInput.value) || 0;
+
+                    row.querySelector(".total").textContent = tVal;
+                    row.querySelector(".open").textContent = oVal;
+                    row.querySelector(".closed").textContent = tVal - oVal;
+                }
+            });
+
+            updateAlertSummary();
+        });
+
+        document.getElementById("downloadPdfBtn").addEventListener("click", function () {
+            // Force save if user is currently editing
+            if (isEditMode) {
+                document.getElementById("globalSaveBtn").click();
+            }
+
+            const element = document.getElementById('pdf-content');
+
+            // Force element visible for html2canvas capture
+            element.style.setProperty("display", "block", "important");
+            document.body.classList.add('pdf-export-mode');
+
+            // Hide trash icons globally for PDF output
+            const style = document.createElement('style');
+            style.innerHTML = `.delete-btn { display: none !important; }`;
+            document.head.appendChild(style);
+
+            const opt = {
+                margin: 0,
+                filename: 'Smart_Parking_Alert_Report.pdf',
+                image: { type: 'jpeg', quality: 1.0 },
+                pagebreak: { mode: 'css', avoid: 'tr' },
+                html2canvas: { scale: 3, useCORS: true, logging: true, allowTaint: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            // Wait for DOM repaint before capturing
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    html2pdf().set(opt).from(element).save().then(() => {
+                        document.body.classList.remove('pdf-export-mode');
+                        document.head.removeChild(style);
+                    }).catch(err => {
+                        console.error("PDF generation failed:", err);
+                        document.body.classList.remove('pdf-export-mode');
+                        document.head.removeChild(style);
+                    });
+                });
+            });
+        });
+
+        function attachAlertEvents() {
+            document.querySelectorAll("#alertTable tbody tr").forEach(row => {
+                const deleteBtn = row.querySelector(".delete-btn");
+                if (deleteBtn) {
+                    deleteBtn.addEventListener("click", function () {
+                        row.remove();
+                        updateAlertSummary();
+                    });
+                }
+            });
+        }
+
+        function updateAlertSummary() {
+            let totalSum = 0;
+            let openSum = 0;
+            let closedSum = 0;
+
+            document.querySelectorAll("#alertTable tbody tr").forEach(row => {
+                const total = parseInt(row.querySelector(".total").textContent) || 0;
+                const open = parseInt(row.querySelector(".open").textContent) || 0;
+                const closed = parseInt(row.querySelector(".closed").textContent) || 0;
+
+                totalSum += total;
+                openSum += open;
+                closedSum += closed;
+            });
+
+            document.getElementById("totalAlerts").textContent = totalSum;
+            document.getElementById("openAlerts").textContent = openSum;
+            document.getElementById("closedAlerts").textContent = closedSum;
+        }
+
+        const fromInput = document.getElementById("fromDateInput");
+        const toInput = document.getElementById("toDateInput");
+
+        // Initialize default dates from global vars
+        fromInput.value = FROM_TIME.split("T")[0];
+
+        fromInput.addEventListener("change", function () {
+            if (!this.value) {
+                toInput.min = "";
+                toInput.max = "";
+                return;
+            }
+            const dateStr = this.value;
+            toInput.min = dateStr;
+
+            // max is 6 days after the fromDate (7 days total spanning)
+            const maxDate = new Date(dateStr);
+            maxDate.setDate(maxDate.getDate() + 6);
+            toInput.max = maxDate.toISOString().split("T")[0];
+
+            if (!toInput.value || toInput.value < toInput.min || toInput.value > toInput.max) {
+                toInput.value = toInput.max;
+            }
+        });
+
+        // Trigger change event to set initial constraints
+        fromInput.dispatchEvent(new Event("change"));
+        // Force initial value 
+        toInput.value = TO_TIME.split("T")[0];
+
+        // --- CARD date constraint (7-day max, no future dates) ---
+        const cardFromDate = document.getElementById('cardFromDate');
+        const cardToDate = document.getElementById('cardToDate');
+        const today = new Date().toISOString().split('T')[0];
+
+        // Prevent future dates
+        cardFromDate.max = today;
+        cardToDate.max = today;
+
+        cardFromDate.addEventListener('change', function () {
+            if (!this.value) {
+                cardToDate.min = '';
+                cardToDate.max = today;
+                cardToDate.value = '';
+                return;
+            }
+            cardToDate.min = this.value;
+            const maxDate = new Date(this.value);
+            maxDate.setDate(maxDate.getDate() + 6);
+            const maxDateStr = maxDate.toISOString().split('T')[0];
+            // Cap to today if 7-day window goes into the future
+            cardToDate.max = maxDateStr > today ? today : maxDateStr;
+            // Auto-set to end of the window
+            cardToDate.value = cardToDate.max;
+        });
+
+        // --- CARD SUBMIT (initial entry point) ---
+        document.getElementById('cardSubmitBtn').addEventListener('click', function () {
+            const cardSite = document.getElementById('cardSiteSelector');
+            const cardFrom = document.getElementById('cardFromDate');
+            const cardTo = document.getElementById('cardToDate');
+            const warning = document.getElementById('cardWarning');
+
+            // Validation
+            const missing = [];
+            if (!cardSite.value) missing.push('Site');
+            if (!cardFrom.value) missing.push('From Date');
+            if (!cardTo.value) missing.push('To Date');
+
+            if (missing.length > 0) {
+                warning.textContent = 'Please select: ' + missing.join(', ');
+                warning.style.display = 'block';
+                setTimeout(() => { warning.style.display = 'none'; }, 3000);
+                return;
+            }
+            warning.style.display = 'none';
+
+            // Sync card values to nav bar
+            document.getElementById('siteSelector').value = cardSite.value;
+            fromInput.value = cardFrom.value;
+            toInput.value = cardTo.value;
+
+            // Trigger the nav bar's Load/Submit
+            document.getElementById('loadSiteBtn').click();
+
+            // Hide card, show nav bar
+            document.getElementById('selectionCardWrapper').style.display = 'none';
+            document.querySelector('.action-bar').classList.add('visible');
+        });
+
+        document.getElementById("loadSiteBtn").addEventListener("click", function () {
+            const selector = document.getElementById("siteSelector");
+            const selectedSite = selector.value;
+            const selectedSiteName = selector.options[selector.selectedIndex].text;
+
+            // Update Base URL
+            BASE_URL = `https://${selectedSite}.api.biomex.app`;
+
+            // Update Dates — SGT to UTC conversion (SGT = UTC+8)
+            if (fromInput.value) {
+                FROM_TIME = new Date(`${fromInput.value}T00:00:00+08:00`).toISOString();
+            }
+            if (toInput.value) {
+                TO_TIME = new Date(`${toInput.value}T23:59:59+08:00`).toISOString();
+            }
+
+            // Update Titles on both pages
+            document.querySelectorAll(".site-title").forEach(el => {
+                el.textContent = selectedSiteName;
+            });
+
+            // Show loader
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.classList.add('active');
+
+            // Save current selection to session so refresh restores it
+            sessionStorage.setItem('report_site', selectedSite);
+            sessionStorage.setItem('report_from', fromInput.value);
+            sessionStorage.setItem('report_to', toInput.value);
+
+            // Reload data
+            loadReport().then(() => {
+                // Show report content and buttons
+                document.getElementById("pdf-content").style.setProperty("display", "block", "important");
+                document.getElementById("globalEditBtn").style.setProperty("display", "inline-flex", "important");
+                document.getElementById("downloadPdfBtn").style.setProperty("display", "inline-flex", "important");
+            }).catch(err => {
+                console.error(err);
+            }).finally(() => {
+                overlay.classList.remove('active');
+            });
+        });
+
+        // On refresh with a previous report session, restore and auto-load
+        if (hasActiveReport) {
+            // Restore nav bar values
+            document.getElementById('siteSelector').value = savedReportSite;
+            fromInput.value = savedReportFrom;
+            toInput.value = savedReportTo;
+
+            // Hide card, show nav bar
+            document.getElementById('selectionCardWrapper').style.display = 'none';
+            document.querySelector('.action-bar').classList.add('visible');
+
+            // Auto-trigger load
+            document.getElementById('loadSiteBtn').click();
+        }
+
+        // loadReport(); // Removed initial load
+
+        document.getElementById("logoutBtn").addEventListener("click", function () {
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('selectedSite');
+            sessionStorage.removeItem('user_name');
+            sessionStorage.removeItem('user_pass');
+            sessionStorage.removeItem('report_site');
+            sessionStorage.removeItem('report_from');
+            sessionStorage.removeItem('report_to');
+            window.location.href = 'index.html';
+        });
+
+    </script>
+
+</body>
+
+</html>
